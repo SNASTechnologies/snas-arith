@@ -79,6 +79,6 @@ def test_collate_arithmetic_batch(tmp_path: Path):
     assert batch["loss_mask"].shape[0] == 4
     assert batch["attention_mask"].shape[0] == 4
 
-    assert batch["input_ids"].dtype.name == "int64" or str(batch["input_ids"].dtype) == "torch.int64"
+    assert str(batch["input_ids"].dtype) == "torch.int64"
     assert batch["loss_mask"].sum().item() > 0
     assert len(batch["metadata"]) == 4
