@@ -75,3 +75,52 @@ Evaluation:
 
 Conclusion:
 The model jointly learned 2-digit reversed addition and subtraction and generalized perfectly to held-out operand pairs for both operations.
+
+## MUL-2-disjoint-20k
+
+Goal: Positive control. Test whether the tiny decoder-only transformer can learn 2-digit reversed multiplication when given many multiplication examples.
+
+Dataset:
+
+* Operation: MUL
+* Digit width: 2
+* Total possible ordered examples: 10,000
+* Train: 8,000
+* Validation: 1,000
+* Test: 1,000
+* Reversed digits: yes
+* Split seed: 123
+
+Model:
+
+* Parameters: 405,504
+* Layers: 2
+* d_model: 128
+* Heads: 4
+* d_mlp: 512
+
+Training:
+
+* Steps: 20,000
+* Batch size: 256
+* Learning rate: 3e-4
+* Optimizer: AdamW
+* Device: RTX 4090
+
+Training dynamics:
+
+* The model improved gradually through the first 10,000 steps.
+* Around step 11,000, training loss collapsed to approximately zero.
+* Final validation loss: 0.0082.
+
+Evaluation:
+
+* Train exact accuracy: 8000/8000 = 100%
+* Test exact accuracy: 991/1000 = 99.1%
+* Test EOS rate: 1000/1000 = 100%
+
+Observation:
+The model perfectly fit the multiplication training set and generalized very strongly to held-out multiplication examples, but it still made 9 errors on the 1,000-example test set. The failures were arithmetic digit errors rather than formatting errors, since the EOS rate was 100%.
+
+Conclusion:
+This architecture can learn 2-digit reversed multiplication very well when given dense multiplication supervision. However, unlike ADD and SUB, multiplication did not reach perfect held-out generalization in this small-model configuration. The train/test gap suggests that the model memorized the training set completely while still having a small amount of imperfect algorithmic generalization on unseen multiplication pairs.
