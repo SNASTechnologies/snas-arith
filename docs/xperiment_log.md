@@ -197,3 +197,54 @@ Main results:
 
 Conclusion:
 In the 2-digit prototype, ADD/SUB training did not improve held-out multiplication exact accuracy when multiplication examples were sparse and fixed. Sparse multiplication examples were memorized rather than converted into a general multiplication algorithm. Dense multiplication supervision produced strong held-out multiplication performance, showing that the architecture and evaluation pipeline can learn multiplication when given enough multiplication data.
+
+## Paper4 A/B small-model first run
+
+Goal: First paper-style A/B test of whether scaling ADD/SUB data improves multiplication when the number of multiplication examples is fixed.
+
+Dataset:
+- Digit width: 4
+- Reversed digits: yes
+- Fixed MUL train set: 1,000 examples
+- MUL validation set: 10,000 examples
+- MUL test set: 10,000 examples
+
+Model A training data:
+- ADD: 50,000
+- SUB: 50,000
+- MUL: 1,000
+- Total: 101,000
+
+Model B training data:
+- ADD: 500,000
+- SUB: 500,000
+- MUL: 1,000
+- Total: 1,001,000
+
+Model:
+- Small decoder-only transformer
+- Parameters: 405,504
+- Layers: 2
+- d_model: 128
+- Heads: 4
+- d_mlp: 512
+
+Training:
+- Steps: 20,000
+- Batch size: 256
+- Learning rate: 3e-4
+- Optimizer: AdamW
+- Validation set for best checkpoint: MUL4 validation set
+
+Results:
+
+| Model | ADD test | SUB test | MUL train | MUL test | Best MUL val loss |
+|---|---:|---:|---:|---:|---:|
+| Model A | 10000/10000 = 100% | 10000/10000 = 100% | 0/1000 = 0% | 1/10000 = 0.01% | 1.5277 |
+| Model B | 10000/10000 = 100% | 10000/10000 = 100% | 0/1000 = 0% | 0/10000 = 0.00% | 1.7400 |
+
+Interpretation:
+Both models learned 4-digit ADD and SUB perfectly. Neither model learned or memorized the fixed 1,000 MUL examples. Increasing ADD/SUB data from 100k total examples to 1M total examples did not improve held-out multiplication exact accuracy under this naive mixture schedule.
+
+Conclusion:
+This first A/B run provides no behavioral evidence that scaling ADD/SUB data transfers to 4-digit multiplication when multiplication examples are sparse and fixed. However, this run is confounded by multiplication exposure: the fixed MUL examples are only about 0.99% of Model A's training file and about 0.10% of Model B's training file.
