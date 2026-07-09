@@ -1,1 +1,306 @@
+from __future__ import annotations
 
+import argparse
+import random
+from dataclasses import asdict
+from pathlib import Path
+from typing import Iterator
+
+import torch
+import torch.nn.functional as F
+from torch.utils.data import DataLoader
+
+from src.dataset import ArithmeticJSONLDataset, collate_arithmetic_batch
+from src.model import TinyDecoderOnlyTransformer, TransformerConfig
+from src.tokenizer import ArithmeticTokenizer
+
+
+def seed_everything(seed: int) -> None:
+    random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    # Good default for RTX 4090 training.
+    torch.backends.cuda.matmul.allow_tf32 = True
+
+
+def move_batch_to_device(batch: dict, device: torch.device) -> dict:
+    return {
+        **batch,
+        "input_ids": batch["input_ids"].to(device),
+        "loss_mask": batch["loss_mask"].to(device),
+        "attention_mask": batch["attention_mask"].to(device),
+    }
+
+
+def compute_answer_only_loss(
+    model: TinyDecoderOnlyTransformer,
+    batch: dict,
+    vocab_size: int,
+) -> torch.Tensor:
+    """
+    Standard next-token LM loss, but only answer tokens and <EOS> count.
+
+    input_ids:
+        <BOS> ADD 60 43 = 040 <EOS>
+
+    The model sees tokens up to position t and predicts t+1.
+
+    loss_mask marks the target positions we care about:
+        0 0 0 0 0 0 0 0 0 0 0 1 1 1 1
+    """
+    input_ids = batch["input_ids"]
+    loss_mask = batch["loss_mask"]
+    attention_mask = batch["attention_mask"]
+
+    logits = model(
+        input_ids[:, :-1],
+        attention_mask=attention_mask[:, :-1],
+    )
+
+    targets = input_ids[:, 1:]
+    shifted_loss_mask = loss_mask[:, 1:]
+
+    token_loss = F.cross_entropy(
+        logits.reshape(-1, vocab_size),
+        targets.reshape(-1),
+        reduction="none",
+    ).reshape(targets.shape)
+
+    denom = shifted_loss_mask.sum().clamp_min(1.0)
+
+    loss = (token_loss * shifted_loss_mask).sum() / denom
+
+    return loss
+
+
+@torch.no_grad()
+def evaluate_loss(
+    model: TinyDecoderOnlyTransformer,
+    val_loader: DataLoader,
+    tokenizer: ArithmeticTokenizer,
+    device: torch.device,
+    max_batches: int | None = None,
+) -> float:
+    model.eval()
+
+    total_loss = 0.0
+    total_batches = 0
+
+    for batch_idx, batch in enumerate(val_loader):
+        if max_batches is not None and batch_idx >= max_batches:
+            break
+
+        batch = move_batch_to_device(batch, device)
+
+        loss = compute_answer_only_loss(
+            model=model,
+            batch=batch,
+            vocab_size=tokenizer.vocab_size,
+        )
+
+        total_loss += loss.item()
+        total_batches += 1
+
+    model.train()
+
+    if total_batches == 0:
+        raise ValueError("Validation loader produced zero batches.")
+
+    return total_loss / total_batches
+
+
+def infinite_loader(loader: DataLoader) -> Iterator[dict]:
+    while True:
+        for batch in loader:
+            yield batch
+
+
+def save_checkpoint(
+    *,
+    output_dir: Path,
+    model: TinyDecoderOnlyTransformer,
+    config: TransformerConfig,
+    tokenizer: ArithmeticTokenizer,
+    args: argparse.Namespace,
+    step: int,
+    val_loss: float | None,
+) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    checkpoint = {
+        "step": step,
+        "model_state_dict": model.state_dict(),
+        "model_config": asdict(config),
+        "token_to_id": tokenizer.token_to_id,
+        "args": vars(args),
+        "val_loss": val_loss,
+    }
+
+    checkpoint_path = output_dir / "final.pt"
+    torch.save(checkpoint, checkpoint_path)
+
+    print(f"Saved checkpoint to {checkpoint_path}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--train-path", type=Path, required=True)
+    parser.add_argument("--val-path", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+
+    parser.add_argument("--seed", type=int, default=123)
+    parser.add_argument("--batch-size", type=int, default=256)
+    parser.add_argument("--max-steps", type=int, default=1000)
+    parser.add_argument("--learning-rate", type=float, default=3e-4)
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--grad-clip", type=float, default=1.0)
+
+    parser.add_argument("--n-layers", type=int, default=2)
+    parser.add_argument("--d-model", type=int, default=128)
+    parser.add_argument("--n-heads", type=int, default=4)
+    parser.add_argument("--d-mlp", type=int, default=512)
+    parser.add_argument("--max-seq-len", type=int, default=32)
+    parser.add_argument("--dropout", type=float, default=0.0)
+
+    parser.add_argument("--log-every", type=int, default=50)
+    parser.add_argument("--eval-every", type=int, default=100)
+    parser.add_argument("--num-workers", type=int, default=0)
+
+    args = parser.parse_args()
+
+    seed_everything(args.seed)
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    print(f"Using device: {device}")
+
+    tokenizer = ArithmeticTokenizer.create()
+
+    train_dataset = ArithmeticJSONLDataset(args.train_path, tokenizer=tokenizer)
+    val_dataset = ArithmeticJSONLDataset(args.val_path, tokenizer=tokenizer)
+
+    collate_fn = lambda examples: collate_arithmetic_batch(
+        examples,
+        pad_id=tokenizer.pad_id,
+    )
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+        num_workers=args.num_workers,
+        collate_fn=collate_fn,
+        drop_last=False,
+    )
+
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=args.batch_size,
+        shuffle=False,
+        num_workers=args.num_workers,
+        collate_fn=collate_fn,
+        drop_last=False,
+    )
+
+    config = TransformerConfig(
+        vocab_size=tokenizer.vocab_size,
+        max_seq_len=args.max_seq_len,
+        n_layers=args.n_layers,
+        d_model=args.d_model,
+        n_heads=args.n_heads,
+        d_mlp=args.d_mlp,
+        dropout=args.dropout,
+    )
+
+    model = TinyDecoderOnlyTransformer(config).to(device)
+
+    n_params = sum(p.numel() for p in model.parameters())
+
+    print(f"Train examples: {len(train_dataset)}")
+    print(f"Val examples:   {len(val_dataset)}")
+    print(f"Vocab size:     {tokenizer.vocab_size}")
+    print(f"Parameters:     {n_params:,}")
+
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=args.learning_rate,
+        weight_decay=args.weight_decay,
+    )
+
+    train_iter = infinite_loader(train_loader)
+
+    model.train()
+
+    running_loss = 0.0
+    last_val_loss: float | None = None
+
+    for step in range(1, args.max_steps + 1):
+        batch = next(train_iter)
+        batch = move_batch_to_device(batch, device)
+
+        loss = compute_answer_only_loss(
+            model=model,
+            batch=batch,
+            vocab_size=tokenizer.vocab_size,
+        )
+
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            model.parameters(),
+            max_norm=args.grad_clip,
+        )
+
+        optimizer.step()
+
+        running_loss += loss.item()
+
+        if step == 1 or step % args.log_every == 0:
+            avg_train_loss = running_loss / (args.log_every if step != 1 else 1)
+            running_loss = 0.0
+
+            print(
+                f"step={step:05d} "
+                f"train_loss={avg_train_loss:.4f}"
+            )
+
+        if step % args.eval_every == 0:
+            last_val_loss = evaluate_loss(
+                model=model,
+                val_loader=val_loader,
+                tokenizer=tokenizer,
+                device=device,
+            )
+
+            print(
+                f"step={step:05d} "
+                f"val_loss={last_val_loss:.4f}"
+            )
+
+    last_val_loss = evaluate_loss(
+        model=model,
+        val_loader=val_loader,
+        tokenizer=tokenizer,
+        device=device,
+    )
+
+    print(f"final_val_loss={last_val_loss:.4f}")
+
+    save_checkpoint(
+        output_dir=args.output_dir,
+        model=model,
+        config=config,
+        tokenizer=tokenizer,
+        args=args,
+        step=args.max_steps,
+        val_loss=last_val_loss,
+    )
+
+
+if __name__ == "__main__":
+    main()
