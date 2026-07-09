@@ -41,15 +41,15 @@ def compute_answer_only_loss(
     vocab_size: int,
 ) -> torch.Tensor:
     """
-    Standard next-token LM loss, but only answer tokens and <EOS> count.
+    Standard next-token language-modeling loss, but only answer tokens
+    and <EOS> count toward the loss.
 
-    input_ids:
+    Example sequence:
         <BOS> ADD 60 43 = 040 <EOS>
 
-    The model sees tokens up to position t and predicts t+1.
-
-    loss_mask marks the target positions we care about:
-        0 0 0 0 0 0 0 0 0 0 0 1 1 1 1
+    The model predicts the next token at every position, but the loss mask
+    only counts the answer side:
+        040<EOS>
     """
     input_ids = batch["input_ids"]
     loss_mask = batch["loss_mask"]
@@ -70,7 +70,6 @@ def compute_answer_only_loss(
     ).reshape(targets.shape)
 
     denom = shifted_loss_mask.sum().clamp_min(1.0)
-
     loss = (token_loss * shifted_loss_mask).sum() / denom
 
     return loss
@@ -121,12 +120,14 @@ def infinite_loader(loader: DataLoader) -> Iterator[dict]:
 def save_checkpoint(
     *,
     output_dir: Path,
+    filename: str,
     model: TinyDecoderOnlyTransformer,
     config: TransformerConfig,
     tokenizer: ArithmeticTokenizer,
     args: argparse.Namespace,
     step: int,
     val_loss: float | None,
+    best_val_loss: float | None = None,
 ) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -137,9 +138,10 @@ def save_checkpoint(
         "token_to_id": tokenizer.token_to_id,
         "args": vars(args),
         "val_loss": val_loss,
+        "best_val_loss": best_val_loss,
     }
 
-    checkpoint_path = output_dir / "final.pt"
+    checkpoint_path = output_dir / filename
     torch.save(checkpoint, checkpoint_path)
 
     print(f"Saved checkpoint to {checkpoint_path}")
@@ -238,6 +240,7 @@ def main() -> None:
     running_loss = 0.0
     last_val_loss: float | None = None
     best_val_loss = float("inf")
+    best_step: int | None = None
 
     for step in range(1, args.max_steps + 1):
         batch = next(train_iter)
@@ -262,7 +265,11 @@ def main() -> None:
         running_loss += loss.item()
 
         if step == 1 or step % args.log_every == 0:
-            avg_train_loss = running_loss / (args.log_every if step != 1 else 1)
+            if step == 1:
+                avg_train_loss = running_loss
+            else:
+                avg_train_loss = running_loss / args.log_every
+
             running_loss = 0.0
 
             print(
@@ -283,6 +290,27 @@ def main() -> None:
                 f"val_loss={last_val_loss:.4f}"
             )
 
+            if last_val_loss < best_val_loss:
+                best_val_loss = last_val_loss
+                best_step = step
+
+                save_checkpoint(
+                    output_dir=args.output_dir,
+                    filename="best.pt",
+                    model=model,
+                    config=config,
+                    tokenizer=tokenizer,
+                    args=args,
+                    step=step,
+                    val_loss=last_val_loss,
+                    best_val_loss=best_val_loss,
+                )
+
+                print(
+                    f"New best validation loss: "
+                    f"{best_val_loss:.4f} at step {best_step}"
+                )
+
     last_val_loss = evaluate_loss(
         model=model,
         val_loader=val_loader,
@@ -292,15 +320,40 @@ def main() -> None:
 
     print(f"final_val_loss={last_val_loss:.4f}")
 
+    if last_val_loss < best_val_loss:
+        best_val_loss = last_val_loss
+        best_step = args.max_steps
+
+        save_checkpoint(
+            output_dir=args.output_dir,
+            filename="best.pt",
+            model=model,
+            config=config,
+            tokenizer=tokenizer,
+            args=args,
+            step=args.max_steps,
+            val_loss=last_val_loss,
+            best_val_loss=best_val_loss,
+        )
+
+        print(
+            f"New best validation loss: "
+            f"{best_val_loss:.4f} at final step {best_step}"
+        )
+
     save_checkpoint(
         output_dir=args.output_dir,
+        filename="final.pt",
         model=model,
         config=config,
         tokenizer=tokenizer,
         args=args,
         step=args.max_steps,
         val_loss=last_val_loss,
+        best_val_loss=best_val_loss,
     )
+
+    print(f"Best validation loss: {best_val_loss:.4f} at step {best_step}")
 
 
 if __name__ == "__main__":
