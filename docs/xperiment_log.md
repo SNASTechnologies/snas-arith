@@ -124,3 +124,50 @@ The model perfectly fit the multiplication training set and generalized very str
 
 Conclusion:
 This architecture can learn 2-digit reversed multiplication very well when given dense multiplication supervision. However, unlike ADD and SUB, multiplication did not reach perfect held-out generalization in this small-model configuration. The train/test gap suggests that the model memorized the training set completely while still having a small amount of imperfect algorithmic generalization on unseen multiplication pairs.
+
+## MUL-2-disjoint-medium-10k-best
+
+Goal: Test whether increasing model capacity improves 2-digit reversed multiplication generalization.
+
+Dataset:
+
+* Operation: MUL
+* Digit width: 2
+* Total possible ordered examples: 10,000
+* Train: 8,000
+* Validation: 1,000
+* Test: 1,000
+* Reversed digits: yes
+* Split seed: 123
+
+Model:
+
+* Parameters: 3,176,960
+* Layers: 4
+* d_model: 256
+* Heads: 8
+* d_mlp: 1024
+
+Training:
+
+* Steps: 10,000
+* Batch size: 256
+* Learning rate: 3e-4
+* Optimizer: AdamW
+* Best validation checkpoint saved during training.
+
+Evaluation:
+
+* Best checkpoint step: 8,500
+* Best validation loss: 0.0118
+* Best-checkpoint test exact accuracy: 986/1000 = 98.6%
+* Final-checkpoint test exact accuracy: 986/1000 = 98.6%
+* Train exact accuracy: 8000/8000 = 100%
+* EOS rate: 100%
+
+Observation:
+The medium model perfectly memorized the multiplication training set, but held-out multiplication accuracy was lower than the smaller 2-layer model’s 99.1% result. Saving the best validation checkpoint did not improve test accuracy in this run.
+
+Conclusion:
+Increasing model capacity did not automatically improve algorithmic generalization on 2-digit multiplication. In this setup, the smaller model remains the better multiplication positive-control baseline.
+
