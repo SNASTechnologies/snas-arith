@@ -237,6 +237,7 @@ def main() -> None:
 
     running_loss = 0.0
     last_val_loss: float | None = None
+    best_val_loss = float("inf")
 
     for step in range(1, args.max_steps + 1):
         batch = next(train_iter)
