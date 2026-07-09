@@ -171,3 +171,29 @@ The medium model perfectly memorized the multiplication training set, but held-o
 Conclusion:
 Increasing model capacity did not automatically improve algorithmic generalization on 2-digit multiplication. In this setup, the smaller model remains the better multiplication positive-control baseline.
 
+## Prototype transfer summary: 2-digit arithmetic
+
+Goal: Test whether 2-digit ADD/SUB training improves held-out 2-digit multiplication when the number of multiplication examples is small.
+
+Model:
+- Small decoder-only transformer
+- Parameters: 405,504
+- Layers: 2
+- d_model: 128
+- Heads: 4
+- d_mlp: 512
+
+Main results:
+
+| Condition | Unique MUL train examples | ADD/SUB train examples | MUL train accuracy | MUL test accuracy | Interpretation |
+|---|---:|---:|---:|---:|---|
+| ADD/SUB only | 0 | 12,000 | N/A | 0/1000 = 0.0% | No zero-shot multiplication |
+| MUL only 100 | 100 | 0 | 100/100 = 100% | 8/1000 = 0.8% | Memorization, no generalization |
+| ADD/SUB + MUL100 naive | 100 | 12,000 | 67/100 = 67% final | 10/1000 = 1.0% final | Little/no transfer; MUL diluted |
+| ADD/SUB + MUL100 repeated | 100 | 12,000 | 100/100 = 100% | 7/1000 = 0.7% | Memorization, no generalization |
+| MUL only 1000 | 1,000 | 0 | 993/1000 = 99.3% | 58/1000 = 5.8% | More data helps slightly but mostly memorization |
+| ADD/SUB + MUL1000 | 1,000 | 12,000 | 1000/1000 = 100% final | 58/1000 = 5.8% final | No improvement over MUL-only baseline |
+| MUL dense positive control | 8,000 | 0 | 8000/8000 = 100% | 991/1000 = 99.1% | Multiplication is learnable with dense supervision |
+
+Conclusion:
+In the 2-digit prototype, ADD/SUB training did not improve held-out multiplication exact accuracy when multiplication examples were sparse and fixed. Sparse multiplication examples were memorized rather than converted into a general multiplication algorithm. Dense multiplication supervision produced strong held-out multiplication performance, showing that the architecture and evaluation pipeline can learn multiplication when given enough multiplication data.
