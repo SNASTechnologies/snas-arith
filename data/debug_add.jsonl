@@ -1,0 +1,10 @@
+{"id": "train_add_000000", "split": "train", "op": "ADD", "a": 6, "b": 34, "result": 40, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 60 43 = 040<EOS>"}
+{"id": "train_add_000001", "split": "train", "op": "ADD", "a": 11, "b": 98, "result": 109, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 11 89 = 901<EOS>"}
+{"id": "train_add_000002", "split": "train", "op": "ADD", "a": 52, "b": 34, "result": 86, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 25 43 = 680<EOS>"}
+{"id": "train_add_000003", "split": "train", "op": "ADD", "a": 13, "b": 4, "result": 17, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 31 40 = 710<EOS>"}
+{"id": "train_add_000004", "split": "train", "op": "ADD", "a": 48, "b": 68, "result": 116, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 84 86 = 611<EOS>"}
+{"id": "train_add_000005", "split": "train", "op": "ADD", "a": 71, "b": 42, "result": 113, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 17 24 = 311<EOS>"}
+{"id": "train_add_000006", "split": "train", "op": "ADD", "a": 43, "b": 6, "result": 49, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 34 60 = 940<EOS>"}
+{"id": "train_add_000007", "split": "train", "op": "ADD", "a": 20, "b": 17, "result": 37, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 02 71 = 730<EOS>"}
+{"id": "train_add_000008", "split": "train", "op": "ADD", "a": 43, "b": 71, "result": 114, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 34 17 = 411<EOS>"}
+{"id": "train_add_000009", "split": "train", "op": "ADD", "a": 42, "b": 89, "result": 131, "digit_width": 2, "result_width": 3, "reversed_digits": true, "rendered": "ADD 24 98 = 131<EOS>"}
