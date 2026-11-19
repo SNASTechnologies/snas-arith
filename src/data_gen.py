@@ -3,12 +3,20 @@ from __future__ import annotations
 import argparse
 import json
 import random
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
+
+from src.tokenizer import eosToken
 
 
 Operation = Literal["ADD", "SUB", "MUL"]
+
+operations = ["ADD", "SUB", "MUL"]
+
+idWidth = 6
+maxAttemptsPerExample = 100
+previewCount = 5
 
 
 @dataclass(frozen=True)
@@ -19,143 +27,186 @@ class ArithmeticExample:
     a: int
     b: int
     result: int
-    digit_width: int
-    result_width: int
-    reversed_digits: bool
+    digitWidth: int
+    resultWidth: int
+    reversedDigits: bool
     rendered: str
 
+    def toRow(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "split": self.split,
+            "op": self.op,
+            "a": self.a,
+            "b": self.b,
+            "result": self.result,
+            "digit_width": self.digitWidth,
+            "result_width": self.resultWidth,
+            "reversed_digits": self.reversedDigits,
+            "rendered": self.rendered,
+        }
 
-def reverse_zero_pad(n: int, width: int) -> str:
-    """
-    Convert an integer to a zero-padded string, then reverse the digits.
 
-    Example:
-        reverse_zero_pad(37, 4) -> "7300"
-    """
+def maxOperandFor(digitWidth: int) -> int:
+    return 10**digitWidth - 1
+
+
+def makeExampleId(split: str, op: Operation, index: int, width: int = idWidth) -> str:
+    return f"{split}_{op.lower()}_{index:0{width}d}"
+
+
+def normalZeroPad(n: int, width: int) -> str:
     if n < 0:
-        raise ValueError("reverse_zero_pad only supports nonnegative integers.")
+        raise ValueError("normalZeroPad only supports nonnegative integers.")
 
-    s = str(n).zfill(width)
+    text = str(n).zfill(width)
 
-    if len(s) > width:
+    if len(text) > width:
         raise ValueError(f"Number {n} does not fit in width {width}.")
 
-    return s[::-1]
+    return text
 
 
-def normal_zero_pad(n: int, width: int) -> str:
+def reverseZeroPad(n: int, width: int) -> str:
     if n < 0:
-        raise ValueError("normal_zero_pad only supports nonnegative integers.")
+        raise ValueError("reverseZeroPad only supports nonnegative integers.")
 
-    s = str(n).zfill(width)
-
-    if len(s) > width:
-        raise ValueError(f"Number {n} does not fit in width {width}.")
-
-    return s
+    return normalZeroPad(n, width)[::-1]
 
 
-def render_number(n: int, width: int, reversed_digits: bool) -> str:
-    if reversed_digits:
-        return reverse_zero_pad(n, width)
-    return normal_zero_pad(n, width)
+def renderNumber(n: int, width: int, reversedDigits: bool) -> str:
+    if reversedDigits:
+        return reverseZeroPad(n, width)
+
+    return normalZeroPad(n, width)
 
 
-def result_width_for(op: Operation, digit_width: int) -> int:
+def resultWidthFor(op: Operation, digitWidth: int) -> int:
     if op == "ADD":
-        return digit_width + 1
+        return digitWidth + 1
     if op == "SUB":
-        return digit_width
+        return digitWidth
     if op == "MUL":
-        return digit_width * 2
+        return digitWidth * 2
+
     raise ValueError(f"Unknown operation: {op}")
 
 
-def compute_result(op: Operation, a: int, b: int) -> int:
+def computeResult(op: Operation, a: int, b: int) -> int:
     if op == "ADD":
         return a + b
     if op == "SUB":
         return a - b
     if op == "MUL":
         return a * b
+
     raise ValueError(f"Unknown operation: {op}")
 
 
-def make_example(
+def makeExample(
     *,
-    example_id: str,
+    exampleId: str,
     split: str,
     op: Operation,
     a: int,
     b: int,
-    digit_width: int,
-    reversed_digits: bool = True,
+    digitWidth: int,
+    reversedDigits: bool = True,
 ) -> ArithmeticExample:
     if op == "SUB" and a < b:
         raise ValueError("For now, subtraction examples require a >= b.")
 
-    max_operand = 10**digit_width - 1
+    maxOperand = maxOperandFor(digitWidth)
 
-    if not (0 <= a <= max_operand):
-        raise ValueError(f"a={a} is outside range 0..{max_operand}")
+    if not (0 <= a <= maxOperand):
+        raise ValueError(f"a={a} is outside range 0..{maxOperand}")
 
-    if not (0 <= b <= max_operand):
-        raise ValueError(f"b={b} is outside range 0..{max_operand}")
+    if not (0 <= b <= maxOperand):
+        raise ValueError(f"b={b} is outside range 0..{maxOperand}")
 
-    result = compute_result(op, a, b)
-    result_width = result_width_for(op, digit_width)
+    result = computeResult(op, a, b)
+    resultWidth = resultWidthFor(op, digitWidth)
 
-    a_str = render_number(a, digit_width, reversed_digits)
-    b_str = render_number(b, digit_width, reversed_digits)
-    result_str = render_number(result, result_width, reversed_digits)
-
-    rendered = f"{op} {a_str} {b_str} = {result_str}<EOS>"
+    aText = renderNumber(a, digitWidth, reversedDigits)
+    bText = renderNumber(b, digitWidth, reversedDigits)
+    resultText = renderNumber(result, resultWidth, reversedDigits)
 
     return ArithmeticExample(
-        id=example_id,
+        id=exampleId,
         split=split,
         op=op,
         a=a,
         b=b,
         result=result,
-        digit_width=digit_width,
-        result_width=result_width,
-        reversed_digits=reversed_digits,
-        rendered=rendered,
+        digitWidth=digitWidth,
+        resultWidth=resultWidth,
+        reversedDigits=reversedDigits,
+        rendered=f"{op} {aText} {bText} = {resultText}{eosToken}",
     )
 
 
-def generate_examples(
+def makeExamples(
+    *,
+    pairs: list[tuple[int, int]],
+    op: Operation,
+    split: str,
+    digitWidth: int,
+    reversedDigits: bool,
+    width: int = idWidth,
+) -> list[ArithmeticExample]:
+    examples: list[ArithmeticExample] = []
+
+    for index, (a, b) in enumerate(pairs):
+        example = makeExample(
+            exampleId=makeExampleId(split, op, index, width),
+            split=split,
+            op=op,
+            a=a,
+            b=b,
+            digitWidth=digitWidth,
+            reversedDigits=reversedDigits,
+        )
+
+        examples.append(example)
+
+    return examples
+
+
+def generateExamples(
     *,
     op: Operation,
-    n_examples: int,
-    digit_width: int,
+    nExamples: int,
+    digitWidth: int,
     split: str,
     seed: int,
-    reversed_digits: bool = True,
+    reversedDigits: bool = True,
+    uniformSub: bool = False,
 ) -> list[ArithmeticExample]:
     rng = random.Random(seed)
-    max_operand = 10**digit_width - 1
+    maxOperand = maxOperandFor(digitWidth)
 
     examples: list[ArithmeticExample] = []
     seen: set[tuple[Operation, int, int]] = set()
 
     attempts = 0
-    max_attempts = n_examples * 100
+    maxAttempts = nExamples * maxAttemptsPerExample
 
-    while len(examples) < n_examples:
+    while len(examples) < nExamples:
         attempts += 1
 
-        if attempts > max_attempts:
+        if attempts > maxAttempts:
             raise RuntimeError(
-                f"Could not generate {n_examples} unique examples. "
+                f"Could not generate {nExamples} unique examples. "
                 f"Try using a larger digit_width."
             )
 
-        a = rng.randint(0, max_operand)
-        b = rng.randint(0, max_operand)
+        a = rng.randint(0, maxOperand)
+        b = rng.randint(0, maxOperand)
 
         if op == "SUB" and a < b:
+            if uniformSub:
+                continue
+
             a, b = b, a
 
         key = (op, a, b)
@@ -164,14 +215,14 @@ def generate_examples(
 
         seen.add(key)
 
-        example = make_example(
-            example_id=f"{split}_{op.lower()}_{len(examples):06d}",
+        example = makeExample(
+            exampleId=makeExampleId(split, op, len(examples)),
             split=split,
             op=op,
             a=a,
             b=b,
-            digit_width=digit_width,
-            reversed_digits=reversed_digits,
+            digitWidth=digitWidth,
+            reversedDigits=reversedDigits,
         )
 
         examples.append(example)
@@ -179,17 +230,18 @@ def generate_examples(
     return examples
 
 
-def write_jsonl(examples: list[ArithmeticExample], output_path: Path) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+def writeJsonl(examples: list[ArithmeticExample], outputPath: Path) -> None:
+    outputPath.parent.mkdir(parents=True, exist_ok=True)
 
-    with output_path.open("w", encoding="utf-8") as f:
-        for ex in examples:
-            f.write(json.dumps(asdict(ex)) + "\n")
+    with outputPath.open("w", encoding="utf-8") as file:
+        for example in examples:
+            file.write(json.dumps(example.toRow()) + "\n")
 
 
-def main() -> None:
+def parseArgs() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--op", choices=["ADD", "SUB", "MUL"], required=True)
+
+    parser.add_argument("--op", choices=operations, required=True)
     parser.add_argument("--n-examples", type=int, required=True)
     parser.add_argument("--digit-width", type=int, required=True)
     parser.add_argument("--split", default="train")
@@ -197,23 +249,35 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--normal-digits", action="store_true")
 
-    args = parser.parse_args()
-
-    examples = generate_examples(
-        op=args.op,
-        n_examples=args.n_examples,
-        digit_width=args.digit_width,
-        split=args.split,
-        seed=args.seed,
-        reversed_digits=not args.normal_digits,
+    parser.add_argument(
+        "--uniform-sub",
+        action="store_true",
+        help="Redraw SUB pairs with a < b instead of swapping them.",
     )
 
-    write_jsonl(examples, args.output)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parseArgs()
+
+    examples = generateExamples(
+        op=args.op,
+        nExamples=args.n_examples,
+        digitWidth=args.digit_width,
+        split=args.split,
+        seed=args.seed,
+        reversedDigits=not args.normal_digits,
+        uniformSub=args.uniform_sub,
+    )
+
+    writeJsonl(examples, args.output)
 
     print(f"Wrote {len(examples)} examples to {args.output}")
-    print("First 5 examples:")
-    for ex in examples[:5]:
-        print(ex.rendered)
+    print(f"First {previewCount} examples:")
+
+    for example in examples[:previewCount]:
+        print(example.rendered)
 
 
 if __name__ == "__main__":
