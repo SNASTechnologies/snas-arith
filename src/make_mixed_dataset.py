@@ -5,32 +5,39 @@ import hashlib
 import json
 import random
 from collections import Counter
+from itertools import cycle, islice
 from pathlib import Path
 from typing import Any
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-
-    return h.hexdigest()
+idPrefix = "mixed"
+idWidth = 8
+hashChunkSize = 1024 * 1024
+manifestSuffix = ".manifest.json"
 
 
-def read_jsonl(path: Path) -> list[dict[str, Any]]:
+def sha256File(path: Path) -> str:
+    digest = hashlib.sha256()
+
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(hashChunkSize), b""):
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+
+def readJsonl(path: Path) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
 
-    with path.open("r", encoding="utf-8") as f:
-        for line_idx, line in enumerate(f):
+    with path.open("r", encoding="utf-8") as file:
+        for lineIndex, line in enumerate(file):
             line = line.strip()
             if not line:
                 continue
 
             row = json.loads(line)
             row["_source_path"] = str(path)
-            row["_source_line"] = line_idx
+            row["_source_line"] = lineIndex
             row["_original_id"] = row.get("id")
             rows.append(row)
 
@@ -40,56 +47,49 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def write_jsonl(rows: list[dict[str, Any]], path: Path) -> None:
+def writeJsonl(rows: list[dict[str, Any]], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with path.open("w", encoding="utf-8") as f:
-        for idx, row in enumerate(rows):
+    with path.open("w", encoding="utf-8") as file:
+        for index, row in enumerate(rows):
             out = dict(row)
-            out["id"] = f"mixed_{idx:08d}"
-            out["_mix_index"] = idx
-            f.write(json.dumps(out) + "\n")
+            out["id"] = f"{idPrefix}_{index:0{idWidth}d}"
+            out["_mix_index"] = index
+            file.write(json.dumps(out) + "\n")
 
 
-def parse_take(take: str, n_available: int) -> int:
+def parseTake(take: str, available: int) -> int:
     if take == "all":
-        return n_available
+        return available
 
-    n = int(take)
+    count = int(take)
 
-    if n < 0:
+    if count < 0:
         raise ValueError("TAKE must be nonnegative or 'all'.")
 
-    return n
+    return count
 
 
-def take_rows(
+def takeRows(
     rows: list[dict[str, Any]],
-    n_take: int,
+    count: int,
     *,
-    repeat_if_needed: bool,
+    repeatIfNeeded: bool,
 ) -> list[dict[str, Any]]:
-    if n_take <= len(rows):
-        return [dict(row) for row in rows[:n_take]]
-
-    if not repeat_if_needed:
+    if count > len(rows) and not repeatIfNeeded:
         raise ValueError(
-            f"Requested {n_take} rows, but source only has {len(rows)}. "
+            f"Requested {count} rows, but source only has {len(rows)}. "
             f"Use --repeat-if-needed to allow repeated examples."
         )
 
-    out: list[dict[str, Any]] = []
-
-    while len(out) < n_take:
-        for row in rows:
-            if len(out) >= n_take:
-                break
-            out.append(dict(row))
-
-    return out
+    return [dict(row) for row in islice(cycle(rows), count)]
 
 
-def main() -> None:
+def defaultManifestPath(outputPath: Path) -> Path:
+    return outputPath.with_suffix(outputPath.suffix + manifestSuffix)
+
+
+def parseArgs() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Create a reproducible mixed JSONL arithmetic dataset."
     )
@@ -113,71 +113,68 @@ def main() -> None:
     parser.add_argument("--shuffle", action="store_true")
     parser.add_argument("--repeat-if-needed", action="store_true")
 
-    args = parser.parse_args()
+    return parser.parse_args()
 
-    all_rows: list[dict[str, Any]] = []
-    source_manifest: list[dict[str, Any]] = []
 
-    for source_path_str, take_str in args.source:
-        source_path = Path(source_path_str)
+def main() -> None:
+    args = parseArgs()
 
-        if not source_path.exists():
-            raise FileNotFoundError(f"Source file not found: {source_path}")
+    allRows: list[dict[str, Any]] = []
+    sources: list[dict[str, Any]] = []
 
-        rows = read_jsonl(source_path)
-        n_take = parse_take(take_str, len(rows))
-        selected = take_rows(
-            rows,
-            n_take,
-            repeat_if_needed=args.repeat_if_needed,
-        )
+    for sourceText, takeText in args.source:
+        sourcePath = Path(sourceText)
 
-        all_rows.extend(selected)
+        if not sourcePath.exists():
+            raise FileNotFoundError(f"Source file not found: {sourcePath}")
 
-        source_manifest.append(
+        rows = readJsonl(sourcePath)
+        count = parseTake(takeText, len(rows))
+        selected = takeRows(rows, count, repeatIfNeeded=args.repeat_if_needed)
+
+        allRows.extend(selected)
+
+        sources.append(
             {
-                "path": str(source_path),
-                "sha256": sha256_file(source_path),
+                "path": str(sourcePath),
+                "sha256": sha256File(sourcePath),
                 "available_rows": len(rows),
                 "taken_rows": len(selected),
-                "take_arg": take_str,
+                "take_arg": takeText,
             }
         )
 
     if args.shuffle:
-        rng = random.Random(args.seed)
-        rng.shuffle(all_rows)
+        random.Random(args.seed).shuffle(allRows)
 
-    write_jsonl(all_rows, args.output)
+    writeJsonl(allRows, args.output)
 
-    op_counts = Counter(row.get("op", "UNKNOWN") for row in all_rows)
-
-    output_sha256 = sha256_file(args.output)
+    opCounts = Counter(row.get("op", "UNKNOWN") for row in allRows)
 
     manifest = {
         "output": str(args.output),
-        "output_sha256": output_sha256,
-        "total_rows": len(all_rows),
+        "output_sha256": sha256File(args.output),
+        "total_rows": len(allRows),
         "shuffle": args.shuffle,
         "seed": args.seed,
         "repeat_if_needed": args.repeat_if_needed,
-        "op_counts": dict(op_counts),
-        "sources": source_manifest,
+        "op_counts": dict(opCounts),
+        "sources": sources,
     }
 
-    manifest_path = args.manifest
-    if manifest_path is None:
-        manifest_path = args.output.with_suffix(args.output.suffix + ".manifest.json")
+    manifestPath = args.manifest
+    if manifestPath is None:
+        manifestPath = defaultManifestPath(args.output)
 
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifestPath.parent.mkdir(parents=True, exist_ok=True)
 
-    with manifest_path.open("w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
+    with manifestPath.open("w", encoding="utf-8") as file:
+        json.dump(manifest, file, indent=2)
 
     print(f"Wrote mixed dataset to {args.output}")
-    print(f"Wrote manifest to {manifest_path}")
-    print(f"Total rows: {len(all_rows)}")
-    print(f"Operation counts: {dict(op_counts)}")
+    print(f"Wrote manifest to {manifestPath}")
+    print(f"Total rows: {len(allRows)}")
+    print(f"Operation counts: {dict(opCounts)}")
 
 
 if __name__ == "__main__":
