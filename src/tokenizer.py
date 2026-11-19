@@ -3,101 +3,96 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+padToken = "<PAD>"
+bosToken = "<BOS>"
+eosToken = "<EOS>"
+
+operationTokens = ["ADD", "SUB", "MUL"]
+symbolTokens = [" ", "="]
+digitTokens = [str(digit) for digit in range(10)]
+
+vocabulary = [
+    padToken,
+    bosToken,
+    eosToken,
+    *operationTokens,
+    *symbolTokens,
+    *digitTokens,
+]
+
+wordTokens = [padToken, bosToken, eosToken, *operationTokens]
+
+
 @dataclass(frozen=True)
 class ArithmeticTokenizer:
-    token_to_id: dict[str, int]
-    id_to_token: dict[int, str]
+    tokenToId: dict[str, int]
+    idToToken: dict[int, str]
 
     @classmethod
     def create(cls) -> "ArithmeticTokenizer":
-        tokens = [
-            "<PAD>",
-            "<BOS>",
-            "<EOS>",
-            "ADD",
-            "SUB",
-            "MUL",
-            " ",
-            "=",
-            "0",
-            "1",
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "7",
-            "8",
-            "9",
-        ]
+        tokenToId = {token: index for index, token in enumerate(vocabulary)}
+        idToToken = {index: token for token, index in tokenToId.items()}
 
-        token_to_id = {tok: i for i, tok in enumerate(tokens)}
-        id_to_token = {i: tok for tok, i in token_to_id.items()}
-
-        return cls(token_to_id=token_to_id, id_to_token=id_to_token)
+        return cls(tokenToId=tokenToId, idToToken=idToToken)
 
     @property
-    def pad_id(self) -> int:
-        return self.token_to_id["<PAD>"]
+    def padId(self) -> int:
+        return self.tokenToId[padToken]
 
     @property
-    def bos_id(self) -> int:
-        return self.token_to_id["<BOS>"]
+    def bosId(self) -> int:
+        return self.tokenToId[bosToken]
 
     @property
-    def eos_id(self) -> int:
-        return self.token_to_id["<EOS>"]
+    def eosId(self) -> int:
+        return self.tokenToId[eosToken]
 
     @property
-    def vocab_size(self) -> int:
-        return len(self.token_to_id)
+    def vocabSize(self) -> int:
+        return len(self.tokenToId)
 
-    def encode(self, text: str, add_bos: bool = True) -> list[int]:
+    def encode(self, text: str, addBos: bool = True) -> list[int]:
         tokens: list[str] = []
 
-        i = 0
-        while i < len(text):
-            if text.startswith("<EOS>", i):
-                tokens.append("<EOS>")
-                i += len("<EOS>")
-            elif text.startswith("ADD", i):
-                tokens.append("ADD")
-                i += len("ADD")
-            elif text.startswith("SUB", i):
-                tokens.append("SUB")
-                i += len("SUB")
-            elif text.startswith("MUL", i):
-                tokens.append("MUL")
-                i += len("MUL")
-            else:
-                char = text[i]
-                if char not in self.token_to_id:
-                    raise ValueError(f"Unknown character/token in text: {char!r}")
-                tokens.append(char)
-                i += 1
+        position = 0
+        while position < len(text):
+            token = self.readToken(text, position)
+            tokens.append(token)
+            position += len(token)
 
-        ids = [self.token_to_id[tok] for tok in tokens]
+        ids = [self.tokenToId[token] for token in tokens]
 
-        if add_bos:
-            ids = [self.bos_id] + ids
+        if addBos:
+            ids = [self.bosId] + ids
 
         return ids
 
-    def decode(self, ids: list[int], skip_pad: bool = True) -> str:
+    def readToken(self, text: str, position: int) -> str:
+        for word in wordTokens:
+            if text.startswith(word, position):
+                return word
+
+        char = text[position]
+        if char not in self.tokenToId:
+            raise ValueError(f"Unknown character/token in text: {char!r}")
+
+        return char
+
+    def decode(self, ids: list[int], skipPad: bool = True) -> str:
         tokens: list[str] = []
 
-        for idx in ids:
-            if skip_pad and idx == self.pad_id:
+        for tokenId in ids:
+            if skipPad and tokenId == self.padId:
                 continue
 
-            if idx not in self.id_to_token:
-                raise ValueError(f"Unknown token id: {idx}")
+            if tokenId not in self.idToToken:
+                raise ValueError(f"Unknown token id: {tokenId}")
 
-            tok = self.id_to_token[idx]
+            token = self.idToToken[tokenId]
 
-            if tok == "<BOS>":
+            if token == bosToken:
                 continue
 
-            tokens.append(tok)
+            tokens.append(token)
 
         return "".join(tokens)
