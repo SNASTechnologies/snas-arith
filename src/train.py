@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import random
-from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 from typing import Iterator
 
@@ -10,144 +10,135 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
-from src.dataset import ArithmeticJSONLDataset, collate_arithmetic_batch
+from src.dataset import ArithmeticJSONLDataset, collateArithmeticBatch
 from src.model import TinyDecoderOnlyTransformer, TransformerConfig
 from src.tokenizer import ArithmeticTokenizer
 
 
-def seed_everything(seed: int) -> None:
+bestCheckpointName = "best.pt"
+finalCheckpointName = "final.pt"
+useTf32 = True
+
+
+def seedEverything(seed: int) -> None:
     random.seed(seed)
     torch.manual_seed(seed)
 
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
 
-    # Good default for RTX 4090 training.
-    torch.backends.cuda.matmul.allow_tf32 = True
 
-
-def move_batch_to_device(batch: dict, device: torch.device) -> dict:
+def moveBatchToDevice(batch: dict, device: torch.device) -> dict:
     return {
         **batch,
-        "input_ids": batch["input_ids"].to(device),
-        "loss_mask": batch["loss_mask"].to(device),
-        "attention_mask": batch["attention_mask"].to(device),
+        "inputIds": batch["inputIds"].to(device),
+        "lossMask": batch["lossMask"].to(device),
+        "attentionMask": batch["attentionMask"].to(device),
     }
 
 
-def compute_answer_only_loss(
+def computeAnswerOnlyLoss(
     model: TinyDecoderOnlyTransformer,
     batch: dict,
-    vocab_size: int,
+    vocabSize: int,
 ) -> torch.Tensor:
-    """
-    Standard next-token language-modeling loss, but only answer tokens
-    and <EOS> count toward the loss.
+    inputIds = batch["inputIds"]
+    lossMask = batch["lossMask"]
+    attentionMask = batch["attentionMask"]
 
-    Example sequence:
-        <BOS> ADD 60 43 = 040 <EOS>
+    logits = model(inputIds[:, :-1], attentionMask=attentionMask[:, :-1])
 
-    The model predicts the next token at every position, but the loss mask
-    only counts the answer side:
-        040<EOS>
-    """
-    input_ids = batch["input_ids"]
-    loss_mask = batch["loss_mask"]
-    attention_mask = batch["attention_mask"]
+    targets = inputIds[:, 1:]
+    targetMask = lossMask[:, 1:]
 
-    logits = model(
-        input_ids[:, :-1],
-        attention_mask=attention_mask[:, :-1],
-    )
-
-    targets = input_ids[:, 1:]
-    shifted_loss_mask = loss_mask[:, 1:]
-
-    token_loss = F.cross_entropy(
-        logits.reshape(-1, vocab_size),
+    tokenLoss = F.cross_entropy(
+        logits.reshape(-1, vocabSize),
         targets.reshape(-1),
         reduction="none",
     ).reshape(targets.shape)
 
-    denom = shifted_loss_mask.sum().clamp_min(1.0)
-    loss = (token_loss * shifted_loss_mask).sum() / denom
-
-    return loss
+    return (tokenLoss * targetMask).sum() / targetMask.sum().clamp_min(1.0)
 
 
 @torch.no_grad()
-def evaluate_loss(
+def evaluateLoss(
     model: TinyDecoderOnlyTransformer,
-    val_loader: DataLoader,
+    valLoader: DataLoader,
     tokenizer: ArithmeticTokenizer,
     device: torch.device,
-    max_batches: int | None = None,
+    maxBatches: int | None = None,
+    tokenWeighted: bool = False,
 ) -> float:
     model.eval()
 
-    total_loss = 0.0
-    total_batches = 0
+    totalLoss = 0.0
+    totalWeight = 0.0
+    totalBatches = 0
 
-    for batch_idx, batch in enumerate(val_loader):
-        if max_batches is not None and batch_idx >= max_batches:
+    for batchIndex, batch in enumerate(valLoader):
+        if maxBatches is not None and batchIndex >= maxBatches:
             break
 
-        batch = move_batch_to_device(batch, device)
+        batch = moveBatchToDevice(batch, device)
+        loss = computeAnswerOnlyLoss(model, batch, tokenizer.vocabSize)
 
-        loss = compute_answer_only_loss(
-            model=model,
-            batch=batch,
-            vocab_size=tokenizer.vocab_size,
-        )
+        weight = batch["lossMask"][:, 1:].sum().item() if tokenWeighted else 1.0
 
-        total_loss += loss.item()
-        total_batches += 1
+        totalLoss += loss.item() * weight
+        totalWeight += weight
+        totalBatches += 1
 
     model.train()
 
-    if total_batches == 0:
+    if totalBatches == 0:
         raise ValueError("Validation loader produced zero batches.")
 
-    return total_loss / total_batches
+    return totalLoss / totalWeight
 
 
-def infinite_loader(loader: DataLoader) -> Iterator[dict]:
+def infiniteLoader(loader: DataLoader) -> Iterator[dict]:
     while True:
-        for batch in loader:
-            yield batch
+        yield from loader
 
 
-def save_checkpoint(
+def plainArgs(args: argparse.Namespace) -> dict:
+    return {
+        key: str(value) if isinstance(value, Path) else value
+        for key, value in vars(args).items()
+    }
+
+
+def saveCheckpoint(
     *,
-    output_dir: Path,
+    outputDir: Path,
     filename: str,
     model: TinyDecoderOnlyTransformer,
     config: TransformerConfig,
     tokenizer: ArithmeticTokenizer,
     args: argparse.Namespace,
     step: int,
-    val_loss: float | None,
-    best_val_loss: float | None = None,
+    valLoss: float | None,
+    bestValLoss: float | None = None,
 ) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
+    outputDir.mkdir(parents=True, exist_ok=True)
 
     checkpoint = {
         "step": step,
         "model_state_dict": model.state_dict(),
-        "model_config": asdict(config),
-        "token_to_id": tokenizer.token_to_id,
-        "args": vars(args),
-        "val_loss": val_loss,
-        "best_val_loss": best_val_loss,
+        "model_config": config.toDict(),
+        "token_to_id": tokenizer.tokenToId,
+        "args": plainArgs(args),
+        "val_loss": valLoss,
+        "best_val_loss": bestValLoss,
     }
 
-    checkpoint_path = output_dir / filename
-    torch.save(checkpoint, checkpoint_path)
+    checkpointPath = outputDir / filename
+    torch.save(checkpoint, checkpointPath)
 
-    print(f"Saved checkpoint to {checkpoint_path}")
+    print(f"Saved checkpoint to {checkpointPath}")
 
 
-def main() -> None:
+def parseArgs() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--train-path", type=Path, required=True)
@@ -172,60 +163,72 @@ def main() -> None:
     parser.add_argument("--eval-every", type=int, default=100)
     parser.add_argument("--num-workers", type=int, default=0)
 
-    args = parser.parse_args()
+    parser.add_argument(
+        "--token-weighted-val-loss",
+        action="store_true",
+        help="Average validation loss over answer tokens instead of over batches.",
+    )
 
-    seed_everything(args.seed)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parseArgs()
+
+    if args.log_every <= 0:
+        raise ValueError("--log-every must be positive.")
+
+    if args.eval_every <= 0:
+        raise ValueError("--eval-every must be positive.")
+
+    seedEverything(args.seed)
+    torch.backends.cuda.matmul.allow_tf32 = useTf32
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
     print(f"Using device: {device}")
 
     tokenizer = ArithmeticTokenizer.create()
 
-    train_dataset = ArithmeticJSONLDataset(args.train_path, tokenizer=tokenizer)
-    val_dataset = ArithmeticJSONLDataset(args.val_path, tokenizer=tokenizer)
+    trainDataset = ArithmeticJSONLDataset(args.train_path, tokenizer=tokenizer)
+    valDataset = ArithmeticJSONLDataset(args.val_path, tokenizer=tokenizer)
 
-    collate_fn = lambda examples: collate_arithmetic_batch(
-        examples,
-        pad_id=tokenizer.pad_id,
-    )
+    collate = partial(collateArithmeticBatch, padId=tokenizer.padId)
 
-    train_loader = DataLoader(
-        train_dataset,
+    trainLoader = DataLoader(
+        trainDataset,
         batch_size=args.batch_size,
         shuffle=True,
         num_workers=args.num_workers,
-        collate_fn=collate_fn,
+        collate_fn=collate,
         drop_last=False,
     )
 
-    val_loader = DataLoader(
-        val_dataset,
+    valLoader = DataLoader(
+        valDataset,
         batch_size=args.batch_size,
         shuffle=False,
         num_workers=args.num_workers,
-        collate_fn=collate_fn,
+        collate_fn=collate,
         drop_last=False,
     )
 
     config = TransformerConfig(
-        vocab_size=tokenizer.vocab_size,
-        max_seq_len=args.max_seq_len,
-        n_layers=args.n_layers,
-        d_model=args.d_model,
-        n_heads=args.n_heads,
-        d_mlp=args.d_mlp,
+        vocabSize=tokenizer.vocabSize,
+        maxSeqLen=args.max_seq_len,
+        nLayers=args.n_layers,
+        dModel=args.d_model,
+        nHeads=args.n_heads,
+        dMlp=args.d_mlp,
         dropout=args.dropout,
     )
 
     model = TinyDecoderOnlyTransformer(config).to(device)
+    paramCount = sum(param.numel() for param in model.parameters())
 
-    n_params = sum(p.numel() for p in model.parameters())
-
-    print(f"Train examples: {len(train_dataset)}")
-    print(f"Val examples:   {len(val_dataset)}")
-    print(f"Vocab size:     {tokenizer.vocab_size}")
-    print(f"Parameters:     {n_params:,}")
+    print(f"Train examples: {len(trainDataset)}")
+    print(f"Val examples:   {len(valDataset)}")
+    print(f"Vocab size:     {tokenizer.vocabSize}")
+    print(f"Parameters:     {paramCount:,}")
 
     optimizer = torch.optim.AdamW(
         model.parameters(),
@@ -233,127 +236,96 @@ def main() -> None:
         weight_decay=args.weight_decay,
     )
 
-    train_iter = infinite_loader(train_loader)
-
-    model.train()
-
-    running_loss = 0.0
-    last_val_loss: float | None = None
-    best_val_loss = float("inf")
-    best_step: int | None = None
-
-    for step in range(1, args.max_steps + 1):
-        batch = next(train_iter)
-        batch = move_batch_to_device(batch, device)
-
-        loss = compute_answer_only_loss(
-            model=model,
-            batch=batch,
-            vocab_size=tokenizer.vocab_size,
-        )
-
-        optimizer.zero_grad(set_to_none=True)
-        loss.backward()
-
-        torch.nn.utils.clip_grad_norm_(
-            model.parameters(),
-            max_norm=args.grad_clip,
-        )
-
-        optimizer.step()
-
-        running_loss += loss.item()
-
-        if step == 1 or step % args.log_every == 0:
-            if step == 1:
-                avg_train_loss = running_loss
-            else:
-                avg_train_loss = running_loss / args.log_every
-
-            running_loss = 0.0
-
-            print(
-                f"step={step:05d} "
-                f"train_loss={avg_train_loss:.4f}"
-            )
-
-        if step % args.eval_every == 0:
-            last_val_loss = evaluate_loss(
-                model=model,
-                val_loader=val_loader,
-                tokenizer=tokenizer,
-                device=device,
-            )
-
-            print(
-                f"step={step:05d} "
-                f"val_loss={last_val_loss:.4f}"
-            )
-
-            if last_val_loss < best_val_loss:
-                best_val_loss = last_val_loss
-                best_step = step
-
-                save_checkpoint(
-                    output_dir=args.output_dir,
-                    filename="best.pt",
-                    model=model,
-                    config=config,
-                    tokenizer=tokenizer,
-                    args=args,
-                    step=step,
-                    val_loss=last_val_loss,
-                    best_val_loss=best_val_loss,
-                )
-
-                print(
-                    f"New best validation loss: "
-                    f"{best_val_loss:.4f} at step {best_step}"
-                )
-
-    last_val_loss = evaluate_loss(
-        model=model,
-        val_loader=val_loader,
-        tokenizer=tokenizer,
-        device=device,
-    )
-
-    print(f"final_val_loss={last_val_loss:.4f}")
-
-    if last_val_loss < best_val_loss:
-        best_val_loss = last_val_loss
-        best_step = args.max_steps
-
-        save_checkpoint(
-            output_dir=args.output_dir,
-            filename="best.pt",
-            model=model,
-            config=config,
-            tokenizer=tokenizer,
-            args=args,
-            step=args.max_steps,
-            val_loss=last_val_loss,
-            best_val_loss=best_val_loss,
-        )
-
-        print(
-            f"New best validation loss: "
-            f"{best_val_loss:.4f} at final step {best_step}"
-        )
-
-    save_checkpoint(
-        output_dir=args.output_dir,
-        filename="final.pt",
+    save = partial(
+        saveCheckpoint,
+        outputDir=args.output_dir,
         model=model,
         config=config,
         tokenizer=tokenizer,
         args=args,
-        step=args.max_steps,
-        val_loss=last_val_loss,
-        best_val_loss=best_val_loss,
     )
 
-    print(f"Best validation loss: {best_val_loss:.4f} at step {best_step}")
+    validate = partial(
+        evaluateLoss,
+        model=model,
+        valLoader=valLoader,
+        tokenizer=tokenizer,
+        device=device,
+        tokenWeighted=args.token_weighted_val_loss,
+    )
+
+    trainBatches = infiniteLoader(trainLoader)
+    model.train()
+
+    runningLoss = 0.0
+    windowSteps = 0
+    lastValLoss: float | None = None
+    bestValLoss = float("inf")
+    bestStep: int | None = None
+
+    for step in range(1, args.max_steps + 1):
+        batch = moveBatchToDevice(next(trainBatches), device)
+        loss = computeAnswerOnlyLoss(model, batch, tokenizer.vocabSize)
+
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=args.grad_clip)
+        optimizer.step()
+
+        runningLoss += loss.item()
+        windowSteps += 1
+
+        if step == 1 or step % args.log_every == 0:
+            averageLoss = runningLoss / windowSteps
+            runningLoss = 0.0
+            windowSteps = 0
+
+            print(f"step={step:05d} train_loss={averageLoss:.4f}")
+
+        if step % args.eval_every == 0:
+            lastValLoss = validate()
+            print(f"step={step:05d} val_loss={lastValLoss:.4f}")
+
+            if lastValLoss < bestValLoss:
+                bestValLoss = lastValLoss
+                bestStep = step
+
+                save(
+                    filename=bestCheckpointName,
+                    step=step,
+                    valLoss=lastValLoss,
+                    bestValLoss=bestValLoss,
+                )
+
+                print(f"New best validation loss: {bestValLoss:.4f} at step {bestStep}")
+
+    lastValLoss = validate()
+    print(f"final_val_loss={lastValLoss:.4f}")
+
+    if lastValLoss < bestValLoss:
+        bestValLoss = lastValLoss
+        bestStep = args.max_steps
+
+        save(
+            filename=bestCheckpointName,
+            step=args.max_steps,
+            valLoss=lastValLoss,
+            bestValLoss=bestValLoss,
+        )
+
+        print(
+            f"New best validation loss: "
+            f"{bestValLoss:.4f} at final step {bestStep}"
+        )
+
+    save(
+        filename=finalCheckpointName,
+        step=args.max_steps,
+        valLoss=lastValLoss,
+        bestValLoss=bestValLoss,
+    )
+
+    print(f"Best validation loss: {bestValLoss:.4f} at step {bestStep}")
 
 
 if __name__ == "__main__":
