@@ -10,47 +10,33 @@ from torch.utils.data import Dataset
 from src.tokenizer import ArithmeticTokenizer
 
 
-def make_answer_loss_mask(
-    input_ids: list[int],
+metadataKeys = ["id", "text", "op", "a", "b", "result"]
+
+
+def makeAnswerLossMask(
+    inputIds: list[int],
     tokenizer: ArithmeticTokenizer,
 ) -> list[int]:
-    """
-    Create a mask where only answer tokens and <EOS> receive loss.
+    equalsId = tokenizer.tokenToId["="]
+    spaceId = tokenizer.tokenToId[" "]
 
-    Example text:
-        ADD 60 43 = 040<EOS>
+    if equalsId not in inputIds:
+        raise ValueError("Could not find '=' token in inputIds.")
 
-    We want loss on:
-        0 4 0 <EOS>
+    equalsPosition = inputIds.index(equalsId)
 
-    Not on:
-        ADD 60 43 =
-    """
-    eq_id = tokenizer.token_to_id["="]
-    space_id = tokenizer.token_to_id[" "]
-
-    if eq_id not in input_ids:
-        raise ValueError("Could not find '=' token in input_ids.")
-
-    eq_pos = input_ids.index(eq_id)
-
-    if eq_pos + 1 >= len(input_ids):
+    if equalsPosition + 1 >= len(inputIds):
         raise ValueError("Malformed example: '=' appears at end of sequence.")
 
-    if input_ids[eq_pos + 1] != space_id:
+    if inputIds[equalsPosition + 1] != spaceId:
         raise ValueError("Expected a space after '='.")
 
-    answer_start = eq_pos + 2
+    answerStart = equalsPosition + 2
 
-    if answer_start >= len(input_ids):
+    if answerStart >= len(inputIds):
         raise ValueError("Malformed example: no answer tokens after '= '.")
 
-    mask = [0] * len(input_ids)
-
-    for i in range(answer_start, len(input_ids)):
-        mask[i] = 1
-
-    return mask
+    return [0] * answerStart + [1] * (len(inputIds) - answerStart)
 
 
 class ArithmeticJSONLDataset(Dataset):
@@ -67,8 +53,8 @@ class ArithmeticJSONLDataset(Dataset):
 
         self.rows: list[dict[str, Any]] = []
 
-        with self.path.open("r", encoding="utf-8") as f:
-            for line in f:
+        with self.path.open("r", encoding="utf-8") as file:
+            for line in file:
                 line = line.strip()
                 if not line:
                     continue
@@ -81,18 +67,18 @@ class ArithmeticJSONLDataset(Dataset):
     def __len__(self) -> int:
         return len(self.rows)
 
-    def __getitem__(self, idx: int) -> dict[str, Any]:
-        row = self.rows[idx]
+    def __getitem__(self, index: int) -> dict[str, Any]:
+        row = self.rows[index]
         text = row["rendered"]
 
-        input_ids = self.tokenizer.encode(text, add_bos=True)
-        loss_mask = make_answer_loss_mask(input_ids, self.tokenizer)
+        inputIds = self.tokenizer.encode(text, addBos=True)
+        lossMask = makeAnswerLossMask(inputIds, self.tokenizer)
 
         return {
             "id": row["id"],
             "text": text,
-            "input_ids": input_ids,
-            "loss_mask": loss_mask,
+            "inputIds": inputIds,
+            "lossMask": lossMask,
             "op": row["op"],
             "a": row["a"],
             "b": row["b"],
@@ -100,63 +86,32 @@ class ArithmeticJSONLDataset(Dataset):
         }
 
 
-def collate_arithmetic_batch(
+def collateArithmeticBatch(
     examples: list[dict[str, Any]],
-    pad_id: int,
+    padId: int,
 ) -> dict[str, Any]:
-    """
-    Pads a list of tokenized examples into a batch.
-
-    Returns:
-        input_ids: LongTensor [batch, seq]
-        loss_mask: FloatTensor [batch, seq]
-        attention_mask: BoolTensor [batch, seq]
-    """
     if not examples:
         raise ValueError("Cannot collate an empty batch.")
 
-    max_len = max(len(ex["input_ids"]) for ex in examples)
-    batch_size = len(examples)
+    batchSize = len(examples)
+    maxLength = max(len(example["inputIds"]) for example in examples)
 
-    input_ids = torch.full(
-        size=(batch_size, max_len),
-        fill_value=pad_id,
-        dtype=torch.long,
-    )
+    inputIds = torch.full((batchSize, maxLength), padId, dtype=torch.long)
+    lossMask = torch.zeros((batchSize, maxLength), dtype=torch.float32)
+    attentionMask = torch.zeros((batchSize, maxLength), dtype=torch.bool)
 
-    loss_mask = torch.zeros(
-        size=(batch_size, max_len),
-        dtype=torch.float32,
-    )
+    for row, example in enumerate(examples):
+        length = len(example["inputIds"])
 
-    attention_mask = torch.zeros(
-        size=(batch_size, max_len),
-        dtype=torch.bool,
-    )
+        inputIds[row, :length] = torch.tensor(example["inputIds"], dtype=torch.long)
+        lossMask[row, :length] = torch.tensor(example["lossMask"], dtype=torch.float32)
+        attentionMask[row, :length] = True
 
-    for i, ex in enumerate(examples):
-        ids = torch.tensor(ex["input_ids"], dtype=torch.long)
-        mask = torch.tensor(ex["loss_mask"], dtype=torch.float32)
-
-        seq_len = len(ids)
-
-        input_ids[i, :seq_len] = ids
-        loss_mask[i, :seq_len] = mask
-        attention_mask[i, :seq_len] = True
+    metadata = [{key: example[key] for key in metadataKeys} for example in examples]
 
     return {
-        "input_ids": input_ids,
-        "loss_mask": loss_mask,
-        "attention_mask": attention_mask,
-        "metadata": [
-            {
-                "id": ex["id"],
-                "text": ex["text"],
-                "op": ex["op"],
-                "a": ex["a"],
-                "b": ex["b"],
-                "result": ex["result"],
-            }
-            for ex in examples
-        ],
+        "inputIds": inputIds,
+        "lossMask": lossMask,
+        "attentionMask": attentionMask,
+        "metadata": metadata,
     }
