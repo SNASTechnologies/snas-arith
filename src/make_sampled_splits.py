@@ -7,28 +7,41 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from src.data_gen import Operation, make_example, write_jsonl
+from src.data_gen import (
+    ArithmeticExample,
+    Operation,
+    makeExamples,
+    maxOperandFor,
+    operations,
+    writeJsonl,
+)
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-
-    return h.hexdigest()
+idWidth = 8
+maxAttemptsPerExample = 1000
+hashChunkSize = 1024 * 1024
+evalFirstOrder = ["val", "test", "train"]
 
 
-def sample_pair(
+def sha256File(path: Path) -> str:
+    digest = hashlib.sha256()
+
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(hashChunkSize), b""):
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+
+def samplePair(
     *,
     op: Operation,
-    max_operand: int,
+    maxOperand: int,
     rng: random.Random,
 ) -> tuple[int, int]:
     while True:
-        a = rng.randint(0, max_operand)
-        b = rng.randint(0, max_operand)
+        a = rng.randint(0, maxOperand)
+        b = rng.randint(0, maxOperand)
 
         if op == "SUB" and a < b:
             continue
@@ -36,37 +49,32 @@ def sample_pair(
         return a, b
 
 
-def sample_unique_pairs(
+def sampleUniquePairs(
     *,
     op: Operation,
-    digit_width: int,
-    n_examples: int,
+    digitWidth: int,
+    nExamples: int,
     seen: set[tuple[str, int, int]],
     rng: random.Random,
 ) -> list[tuple[int, int]]:
-    max_operand = 10**digit_width - 1
+    maxOperand = maxOperandFor(digitWidth)
 
     pairs: list[tuple[int, int]] = []
 
     attempts = 0
-    max_attempts = n_examples * 1000
+    maxAttempts = nExamples * maxAttemptsPerExample
 
-    while len(pairs) < n_examples:
+    while len(pairs) < nExamples:
         attempts += 1
 
-        if attempts > max_attempts:
+        if attempts > maxAttempts:
             raise RuntimeError(
-                f"Could not sample {n_examples} unique examples for "
-                f"op={op}, digit_width={digit_width}. "
+                f"Could not sample {nExamples} unique examples for "
+                f"op={op}, digit_width={digitWidth}. "
                 f"Try a larger digit_width or fewer examples."
             )
 
-        a, b = sample_pair(
-            op=op,
-            max_operand=max_operand,
-            rng=rng,
-        )
-
+        a, b = samplePair(op=op, maxOperand=maxOperand, rng=rng)
         key = (op, a, b)
 
         if key in seen:
@@ -78,73 +86,49 @@ def sample_unique_pairs(
     return pairs
 
 
-def make_examples(
+def writeManifest(
     *,
-    pairs: list[tuple[int, int]],
+    manifestPath: Path,
+    outputFiles: dict[str, Path],
     op: Operation,
-    split: str,
-    digit_width: int,
-    reversed_digits: bool,
-) -> list:
-    examples = []
-
-    for idx, (a, b) in enumerate(pairs):
-        examples.append(
-            make_example(
-                example_id=f"{split}_{op.lower()}_{idx:08d}",
-                split=split,
-                op=op,
-                a=a,
-                b=b,
-                digit_width=digit_width,
-                reversed_digits=reversed_digits,
-            )
-        )
-
-    return examples
-
-
-def write_manifest(
-    *,
-    manifest_path: Path,
-    output_files: dict[str, Path],
-    op: Operation,
-    digit_width: int,
-    train_examples: int,
-    val_examples: int,
-    test_examples: int,
+    digitWidth: int,
+    splitSizes: dict[str, int],
     seed: int,
-    reversed_digits: bool,
+    reversedDigits: bool,
+    evalSplitsFirst: bool,
 ) -> None:
     manifest = {
         "op": op,
-        "digit_width": digit_width,
-        "train_examples": train_examples,
-        "val_examples": val_examples,
-        "test_examples": test_examples,
+        "digit_width": digitWidth,
+        "train_examples": splitSizes["train"],
+        "val_examples": splitSizes["val"],
+        "test_examples": splitSizes["test"],
         "seed": seed,
-        "reversed_digits": reversed_digits,
+        "reversed_digits": reversedDigits,
         "files": {},
     }
 
-    for split, path in output_files.items():
+    for split, path in outputFiles.items():
         manifest["files"][split] = {
             "path": str(path),
-            "sha256": sha256_file(path),
+            "sha256": sha256File(path),
         }
 
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    if evalSplitsFirst:
+        manifest["eval_splits_first"] = True
 
-    with manifest_path.open("w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2)
+    manifestPath.parent.mkdir(parents=True, exist_ok=True)
+
+    with manifestPath.open("w", encoding="utf-8") as file:
+        json.dump(manifest, file, indent=2)
 
 
-def main() -> None:
+def parseArgs() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Sample disjoint arithmetic train/val/test JSONL splits."
     )
 
-    parser.add_argument("--op", choices=["ADD", "SUB", "MUL"], required=True)
+    parser.add_argument("--op", choices=operations, required=True)
     parser.add_argument("--digit-width", type=int, required=True)
     parser.add_argument("--train-examples", type=int, required=True)
     parser.add_argument("--val-examples", type=int, required=True)
@@ -153,103 +137,96 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--normal-digits", action="store_true")
 
-    args = parser.parse_args()
+    parser.add_argument(
+        "--eval-splits-first",
+        action="store_true",
+        help=(
+            "Sample val and test before train, "
+            "so they stay the same when --train-examples changes."
+        ),
+    )
+
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parseArgs()
 
     op: Operation = args.op
-    reversed_digits = not args.normal_digits
+    reversedDigits = not args.normal_digits
+
+    splitSizes = {
+        "train": args.train_examples,
+        "val": args.val_examples,
+        "test": args.test_examples,
+    }
+
+    if any(size < 0 for size in splitSizes.values()):
+        raise ValueError("Split sizes must be nonnegative.")
+
+    splitOrder = evalFirstOrder if args.eval_splits_first else list(splitSizes)
 
     rng = random.Random(args.seed)
     seen: set[tuple[str, int, int]] = set()
 
-    train_pairs = sample_unique_pairs(
-        op=op,
-        digit_width=args.digit_width,
-        n_examples=args.train_examples,
-        seen=seen,
-        rng=rng,
-    )
+    examplesBySplit: dict[str, list[ArithmeticExample]] = {}
 
-    val_pairs = sample_unique_pairs(
-        op=op,
-        digit_width=args.digit_width,
-        n_examples=args.val_examples,
-        seen=seen,
-        rng=rng,
-    )
+    for split in splitOrder:
+        pairs = sampleUniquePairs(
+            op=op,
+            digitWidth=args.digit_width,
+            nExamples=splitSizes[split],
+            seen=seen,
+            rng=rng,
+        )
 
-    test_pairs = sample_unique_pairs(
-        op=op,
-        digit_width=args.digit_width,
-        n_examples=args.test_examples,
-        seen=seen,
-        rng=rng,
-    )
-
-    train_examples = make_examples(
-        pairs=train_pairs,
-        op=op,
-        split="train",
-        digit_width=args.digit_width,
-        reversed_digits=reversed_digits,
-    )
-
-    val_examples = make_examples(
-        pairs=val_pairs,
-        op=op,
-        split="val",
-        digit_width=args.digit_width,
-        reversed_digits=reversed_digits,
-    )
-
-    test_examples = make_examples(
-        pairs=test_pairs,
-        op=op,
-        split="test",
-        digit_width=args.digit_width,
-        reversed_digits=reversed_digits,
-    )
+        examplesBySplit[split] = makeExamples(
+            pairs=pairs,
+            op=op,
+            split=split,
+            digitWidth=args.digit_width,
+            reversedDigits=reversedDigits,
+            width=idWidth,
+        )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    op_lower = op.lower()
+    outputFiles: dict[str, Path] = {}
 
-    train_path = args.output_dir / f"{op_lower}_train.jsonl"
-    val_path = args.output_dir / f"{op_lower}_val.jsonl"
-    test_path = args.output_dir / f"{op_lower}_test.jsonl"
-    manifest_path = args.output_dir / f"{op_lower}_manifest.json"
+    for split in splitSizes:
+        path = args.output_dir / f"{op.lower()}_{split}.jsonl"
+        writeJsonl(examplesBySplit[split], path)
+        outputFiles[split] = path
 
-    write_jsonl(train_examples, train_path)
-    write_jsonl(val_examples, val_path)
-    write_jsonl(test_examples, test_path)
+    manifestPath = args.output_dir / f"{op.lower()}_manifest.json"
 
-    output_files = {
-        "train": train_path,
-        "val": val_path,
-        "test": test_path,
-    }
-
-    write_manifest(
-        manifest_path=manifest_path,
-        output_files=output_files,
+    writeManifest(
+        manifestPath=manifestPath,
+        outputFiles=outputFiles,
         op=op,
-        digit_width=args.digit_width,
-        train_examples=args.train_examples,
-        val_examples=args.val_examples,
-        test_examples=args.test_examples,
+        digitWidth=args.digit_width,
+        splitSizes=splitSizes,
         seed=args.seed,
-        reversed_digits=reversed_digits,
+        reversedDigits=reversedDigits,
+        evalSplitsFirst=args.eval_splits_first,
     )
 
-    op_counts = Counter(ex.op for ex in train_examples + val_examples + test_examples)
+    opCounts = Counter(
+        example.op for examples in examplesBySplit.values() for example in examples
+    )
 
-    print(f"Wrote train: {len(train_examples)} examples to {train_path}")
-    print(f"Wrote val:   {len(val_examples)} examples to {val_path}")
-    print(f"Wrote test:  {len(test_examples)} examples to {test_path}")
-    print(f"Wrote manifest to {manifest_path}")
-    print(f"Operation counts: {dict(op_counts)}")
-    print()
-    print("First train example:")
-    print(train_examples[0].rendered)
+    for split in splitSizes:
+        label = f"{split}:"
+        count = len(examplesBySplit[split])
+        print(f"Wrote {label:<6} {count} examples to {outputFiles[split]}")
+
+    print(f"Wrote manifest to {manifestPath}")
+    print(f"Operation counts: {dict(opCounts)}")
+
+    if examplesBySplit["train"]:
+        print()
+        print("First train example:")
+        print(examplesBySplit["train"][0].rendered)
 
 
 if __name__ == "__main__":
