@@ -37,10 +37,10 @@ def test_tokenizer_adds_bos():
     text = "ADD 60 43 = 040<EOS>"
     ids = tokenizer.encode(text)
 
-    assert ids[0] == tokenizer.bos_id
+    assert ids[0] == tokenizer.bosId
 
 
 def test_vocab_size():
     tokenizer = ArithmeticTokenizer.create()
 
-    assert tokenizer.vocab_size == 18
+    assert tokenizer.vocabSize == 18
