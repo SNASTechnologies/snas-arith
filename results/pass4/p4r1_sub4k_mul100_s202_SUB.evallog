@@ -1,0 +1,34 @@
+Using device: cuda
+
+Checkpoint:      runs/p4r1_sub4k_mul100_s202/final.pt
+Checkpoint step: 5000
+Checkpoint val:  3.809325635433197
+Evaluating 500 examples from data/sub2_disjoint/sub_test.jsonl
+
+Final results
+Exact accuracy:       499/500 = 99.8000%
+Digit accuracy:       999/1000 = 99.9000%
+EOS rate:             500/500 = 100.0000%
+Digit-only rate:      500/500 = 100.0000%
+Correct-length rate:  500/500 = 100.0000%
+Numeric parse rate:   500/500 = 100.0000%
+Mean token errors:    0.0020
+Median token errors:  0.0000
+Mean normalized error: 0.0010
+Mean absolute numeric error:   0.02
+Median absolute numeric error: 0.00
+Mean log10(1 + abs error):     0.0021
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 500/500 = 100.0000%
+  reversed position 1 (10^1 place): 499/500 = 99.8000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 500/500 = 100.0000%
+  First 2 digit(s): 499/500 = 99.8000%
+
+Results by operation
+  SUB: exact=99.8000%, digits=99.9000%, EOS=100.0000%, n=500
+
+Saved results to results/pass4/p4r1_sub4k_mul100_s202_SUB.json

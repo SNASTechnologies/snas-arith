@@ -1,0 +1,38 @@
+Using device: cuda
+
+Checkpoint:      runs/p4r3_addsub_mul100_s111/final.pt
+Checkpoint step: 5000
+Checkpoint val:  3.4694477915763855
+Evaluating 1003 examples from data/mul2_clean/mul_test.jsonl
+
+Final results
+Exact accuracy:       8/1003 = 0.7976%
+Digit accuracy:       1719/4012 = 42.8465%
+EOS rate:             1003/1003 = 100.0000%
+Digit-only rate:      1003/1003 = 100.0000%
+Correct-length rate:  1003/1003 = 100.0000%
+Numeric parse rate:   1003/1003 = 100.0000%
+Mean token errors:    2.2861
+Median token errors:  2.0000
+Mean normalized error: 0.5715
+Mean absolute numeric error:   418.66
+Median absolute numeric error: 235.00
+Mean log10(1 + abs error):     2.3181
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 709/1003 = 70.6879%
+  reversed position 1 (10^1 place): 119/1003 = 11.8644%
+  reversed position 2 (10^2 place): 168/1003 = 16.7498%
+  reversed position 3 (10^3 place): 723/1003 = 72.0837%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 709/1003 = 70.6879%
+  First 2 digit(s): 89/1003 = 8.8734%
+  First 3 digit(s): 9/1003 = 0.8973%
+  First 4 digit(s): 8/1003 = 0.7976%
+
+Results by operation
+  MUL: exact=0.7976%, digits=42.8465%, EOS=100.0000%, n=1003
+
+Saved results to results/pass4/p4r3_addsub_mul100_s111_MUL.json

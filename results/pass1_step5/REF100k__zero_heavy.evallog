@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/p1s3_mulonly_uniq100000_20k/best.pt
+Checkpoint step: 20000
+Checkpoint val:  0.5076383739709854
+Evaluating 1105 examples from data/probe_v1/zero_heavy.jsonl
+
+Final results
+Exact accuracy:       134/1105 = 12.1267%
+Digit accuracy:       7231/8840 = 81.7986%
+EOS rate:             1105/1105 = 100.0000%
+Digit-only rate:      1105/1105 = 100.0000%
+Correct-length rate:  1105/1105 = 100.0000%
+Numeric parse rate:   1105/1105 = 100.0000%
+Mean token errors:    1.4561
+Median token errors:  1.0000
+Mean normalized error: 0.1820
+Mean absolute numeric error:   16963.36
+Median absolute numeric error: 10000.00
+Mean log10(1 + abs error):     3.5481
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 1105/1105 = 100.0000%
+  reversed position 1 (10^1 place): 1104/1105 = 99.9095%
+  reversed position 2 (10^2 place): 1091/1105 = 98.7330%
+  reversed position 3 (10^3 place): 372/1105 = 33.6652%
+  reversed position 4 (10^4 place): 393/1105 = 35.5656%
+  reversed position 5 (10^5 place): 962/1105 = 87.0588%
+  reversed position 6 (10^6 place): 1100/1105 = 99.5475%
+  reversed position 7 (10^7 place): 1104/1105 = 99.9095%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 1105/1105 = 100.0000%
+  First 2 digit(s): 1104/1105 = 99.9095%
+  First 3 digit(s): 1090/1105 = 98.6425%
+  First 4 digit(s): 370/1105 = 33.4842%
+  First 5 digit(s): 137/1105 = 12.3982%
+  First 6 digit(s): 134/1105 = 12.1267%
+  First 7 digit(s): 134/1105 = 12.1267%
+  First 8 digit(s): 134/1105 = 12.1267%
+
+Results by operation
+  MUL: exact=12.1267%, digits=81.7986%, EOS=100.0000%, n=1105
+
+Saved results to results/pass1_step5/REF100k__zero_heavy.json

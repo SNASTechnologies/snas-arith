@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_small_20k/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.239264631271363
+Evaluating 1500 examples from data/probe_v1/carry07.jsonl
+
+Final results
+Exact accuracy:       0/1500 = 0.0000%
+Digit accuracy:       3758/12000 = 31.3167%
+EOS rate:             1500/1500 = 100.0000%
+Digit-only rate:      1500/1500 = 100.0000%
+Correct-length rate:  1500/1500 = 100.0000%
+Numeric parse rate:   1500/1500 = 100.0000%
+Mean token errors:    5.4947
+Median token errors:  6.0000
+Mean normalized error: 0.6868
+Mean absolute numeric error:   2486613.50
+Median absolute numeric error: 2117295.00
+Mean log10(1 + abs error):     6.2202
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 1500/1500 = 100.0000%
+  reversed position 1 (10^1 place): 293/1500 = 19.5333%
+  reversed position 2 (10^2 place): 158/1500 = 10.5333%
+  reversed position 3 (10^3 place): 151/1500 = 10.0667%
+  reversed position 4 (10^4 place): 162/1500 = 10.8000%
+  reversed position 5 (10^5 place): 163/1500 = 10.8667%
+  reversed position 6 (10^6 place): 198/1500 = 13.2000%
+  reversed position 7 (10^7 place): 1133/1500 = 75.5333%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 1500/1500 = 100.0000%
+  First 2 digit(s): 293/1500 = 19.5333%
+  First 3 digit(s): 32/1500 = 2.1333%
+  First 4 digit(s): 4/1500 = 0.2667%
+  First 5 digit(s): 0/1500 = 0.0000%
+  First 6 digit(s): 0/1500 = 0.0000%
+  First 7 digit(s): 0/1500 = 0.0000%
+  First 8 digit(s): 0/1500 = 0.0000%
+
+Results by operation
+  MUL: exact=0.0000%, digits=31.3167%, EOS=100.0000%, n=1500
+
+Saved results to results/pass1_step5/ARM_A__carry07.json

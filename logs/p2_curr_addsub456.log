@@ -1,0 +1,47 @@
+initialised from runs/p2_stage1_addsub_only/final.pt (step 20000, val 1.784941711102661e-08)
+Train examples: 100000  Val examples: 10000  Params: 405,504
+step=00001 train_loss=13.6853
+step=01000 val_loss=1.3968
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=02000 val_loss=1.2998
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=03000 val_loss=1.1981
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=04000 val_loss=1.1215
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=05000 train_loss=1.2734
+step=05000 val_loss=1.0554
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=06000 val_loss=1.0031
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=07000 val_loss=0.9802
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=08000 val_loss=0.9695
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=09000 val_loss=0.9496
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=10000 train_loss=0.9753
+step=10000 val_loss=0.9346
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=11000 val_loss=0.9209
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=12000 val_loss=0.9049
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=13000 val_loss=0.8965
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=14000 val_loss=0.8838
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=15000 train_loss=0.9033
+step=15000 val_loss=0.8725
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=16000 val_loss=0.8818
+step=17000 val_loss=0.8571
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=18000 val_loss=0.8350
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+step=19000 val_loss=0.8452
+step=20000 train_loss=0.8462
+step=20000 val_loss=0.8131
+Saved checkpoint to runs/p2_curr_from_addsub_s456/best.pt
+Saved checkpoint to runs/p2_curr_from_addsub_s456/final.pt
+final_val_loss=0.8131293222308159  Best validation loss: 0.8131 at step 20000

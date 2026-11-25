@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/p1s3_mulonly_uniq100000_20k/best.pt
+Checkpoint step: 20000
+Checkpoint val:  0.5076383739709854
+Evaluating 520 examples from data/probe_v1/prodlen06.jsonl
+
+Final results
+Exact accuracy:       20/520 = 3.8462%
+Digit accuracy:       3242/4160 = 77.9327%
+EOS rate:             520/520 = 100.0000%
+Digit-only rate:      520/520 = 100.0000%
+Correct-length rate:  520/520 = 100.0000%
+Numeric parse rate:   520/520 = 100.0000%
+Mean token errors:    1.7654
+Median token errors:  2.0000
+Mean normalized error: 0.2207
+Mean absolute numeric error:   17800.19
+Median absolute numeric error: 9000.00
+Mean log10(1 + abs error):     3.8535
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 520/520 = 100.0000%
+  reversed position 1 (10^1 place): 518/520 = 99.6154%
+  reversed position 2 (10^2 place): 506/520 = 97.3077%
+  reversed position 3 (10^3 place): 55/520 = 10.5769%
+  reversed position 4 (10^4 place): 161/520 = 30.9615%
+  reversed position 5 (10^5 place): 443/520 = 85.1923%
+  reversed position 6 (10^6 place): 519/520 = 99.8077%
+  reversed position 7 (10^7 place): 520/520 = 100.0000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 520/520 = 100.0000%
+  First 2 digit(s): 518/520 = 99.6154%
+  First 3 digit(s): 504/520 = 96.9231%
+  First 4 digit(s): 55/520 = 10.5769%
+  First 5 digit(s): 20/520 = 3.8462%
+  First 6 digit(s): 20/520 = 3.8462%
+  First 7 digit(s): 20/520 = 3.8462%
+  First 8 digit(s): 20/520 = 3.8462%
+
+Results by operation
+  MUL: exact=3.8462%, digits=77.9327%, EOS=100.0000%, n=520
+
+Saved results to results/pass1_step5/REF100k__prodlen06.json

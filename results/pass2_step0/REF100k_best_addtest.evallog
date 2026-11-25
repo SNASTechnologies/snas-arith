@@ -1,0 +1,40 @@
+Using device: cuda
+
+Checkpoint:      runs/p1s3_mulonly_uniq100000_20k/best.pt
+Checkpoint step: 20000
+Checkpoint val:  0.5076383739709854
+Evaluating 10000 examples from data/add4_sampled/add_test.jsonl
+
+Final results
+Exact accuracy:       0/10000 = 0.0000%
+Digit accuracy:       3821/50000 = 7.6420%
+EOS rate:             10000/10000 = 100.0000%
+Digit-only rate:      10000/10000 = 100.0000%
+Correct-length rate:  0/10000 = 0.0000%
+Numeric parse rate:   10000/10000 = 100.0000%
+Mean token errors:    7.6179
+Median token errors:  8.0000
+Mean normalized error: 0.9522
+Mean absolute numeric error:   24924918.60
+Median absolute numeric error: 18346117.00
+Mean log10(1 + abs error):     7.1154
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 416/10000 = 4.1600%
+  reversed position 1 (10^1 place): 1110/10000 = 11.1000%
+  reversed position 2 (10^2 place): 1021/10000 = 10.2100%
+  reversed position 3 (10^3 place): 970/10000 = 9.7000%
+  reversed position 4 (10^4 place): 304/10000 = 3.0400%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 416/10000 = 4.1600%
+  First 2 digit(s): 47/10000 = 0.4700%
+  First 3 digit(s): 4/10000 = 0.0400%
+  First 4 digit(s): 0/10000 = 0.0000%
+  First 5 digit(s): 0/10000 = 0.0000%
+
+Results by operation
+  ADD: exact=0.0000%, digits=7.6420%, EOS=100.0000%, n=10000
+
+Saved results to results/pass2_step0/REF100k_best_addtest.json

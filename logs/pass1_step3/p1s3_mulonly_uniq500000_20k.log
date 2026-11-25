@@ -1,0 +1,83 @@
+Using device: cuda
+Train examples: 500000
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9140
+step=01000 train_loss=1.5235
+step=01000 val_loss=1.3859
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 1.3859 at step 1000
+step=02000 train_loss=1.3111
+step=02000 val_loss=1.2352
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 1.2352 at step 2000
+step=03000 train_loss=1.1339
+step=03000 val_loss=1.0681
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 1.0681 at step 3000
+step=04000 train_loss=1.0355
+step=04000 val_loss=1.0137
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 1.0137 at step 4000
+step=05000 train_loss=1.0094
+step=05000 val_loss=0.9979
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.9979 at step 5000
+step=06000 train_loss=0.9753
+step=06000 val_loss=0.9523
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.9523 at step 6000
+step=07000 train_loss=0.9482
+step=07000 val_loss=0.9311
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.9311 at step 7000
+step=08000 train_loss=0.9368
+step=08000 val_loss=0.9259
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.9259 at step 8000
+step=09000 train_loss=0.9251
+step=09000 val_loss=0.9104
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.9104 at step 9000
+step=10000 train_loss=0.9112
+step=10000 val_loss=0.8907
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8907 at step 10000
+step=11000 train_loss=0.8974
+step=11000 val_loss=0.8921
+step=12000 train_loss=0.8877
+step=12000 val_loss=0.8746
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8746 at step 12000
+step=13000 train_loss=0.8784
+step=13000 val_loss=0.8827
+step=14000 train_loss=0.8705
+step=14000 val_loss=0.8613
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8613 at step 14000
+step=15000 train_loss=0.8588
+step=15000 val_loss=0.8508
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8508 at step 15000
+step=16000 train_loss=0.8480
+step=16000 val_loss=0.8619
+step=17000 train_loss=0.8417
+step=17000 val_loss=0.8318
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8318 at step 17000
+step=18000 train_loss=0.8296
+step=18000 val_loss=0.8317
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8317 at step 18000
+step=19000 train_loss=0.8197
+step=19000 val_loss=0.8149
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.8149 at step 19000
+step=20000 train_loss=0.8114
+step=20000 val_loss=0.7979
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/best.pt
+New best validation loss: 0.7979 at step 20000
+final_val_loss=0.7979
+Saved checkpoint to runs/p1s3_mulonly_uniq500000_20k/final.pt
+Best validation loss: 0.7979 at step 20000

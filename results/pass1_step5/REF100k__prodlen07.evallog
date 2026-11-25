@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/p1s3_mulonly_uniq100000_20k/best.pt
+Checkpoint step: 20000
+Checkpoint val:  0.5076383739709854
+Evaluating 1500 examples from data/probe_v1/prodlen07.jsonl
+
+Final results
+Exact accuracy:       41/1500 = 2.7333%
+Digit accuracy:       9119/12000 = 75.9917%
+EOS rate:             1500/1500 = 100.0000%
+Digit-only rate:      1500/1500 = 100.0000%
+Correct-length rate:  1500/1500 = 100.0000%
+Numeric parse rate:   1500/1500 = 100.0000%
+Mean token errors:    1.9207
+Median token errors:  2.0000
+Mean normalized error: 0.2401
+Mean absolute numeric error:   23076.20
+Median absolute numeric error: 18000.00
+Mean log10(1 + abs error):     4.0790
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 1500/1500 = 100.0000%
+  reversed position 1 (10^1 place): 1500/1500 = 100.0000%
+  reversed position 2 (10^2 place): 1485/1500 = 99.0000%
+  reversed position 3 (10^3 place): 194/1500 = 12.9333%
+  reversed position 4 (10^4 place): 254/1500 = 16.9333%
+  reversed position 5 (10^5 place): 1222/1500 = 81.4667%
+  reversed position 6 (10^6 place): 1471/1500 = 98.0667%
+  reversed position 7 (10^7 place): 1493/1500 = 99.5333%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 1500/1500 = 100.0000%
+  First 2 digit(s): 1500/1500 = 100.0000%
+  First 3 digit(s): 1485/1500 = 99.0000%
+  First 4 digit(s): 193/1500 = 12.8667%
+  First 5 digit(s): 41/1500 = 2.7333%
+  First 6 digit(s): 41/1500 = 2.7333%
+  First 7 digit(s): 41/1500 = 2.7333%
+  First 8 digit(s): 41/1500 = 2.7333%
+
+Results by operation
+  MUL: exact=2.7333%, digits=75.9917%, EOS=100.0000%, n=1500
+
+Saved results to results/pass1_step5/REF100k__prodlen07.json

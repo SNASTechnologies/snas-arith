@@ -1,0 +1,38 @@
+Using device: cuda
+
+Checkpoint:      runs/mul2_disjoint_20k/final.pt
+Checkpoint step: 20000
+Checkpoint val:  0.008228832273744047
+Evaluating 1000 examples from data/mul2_disjoint/mul_test.jsonl
+
+Final results
+Exact accuracy:       991/1000 = 99.1000%
+Digit accuracy:       3987/4000 = 99.6750%
+EOS rate:             1000/1000 = 100.0000%
+Digit-only rate:      1000/1000 = 100.0000%
+Correct-length rate:  1000/1000 = 100.0000%
+Numeric parse rate:   1000/1000 = 100.0000%
+Mean token errors:    0.0130
+Median token errors:  0.0000
+Mean normalized error: 0.0032
+Mean absolute numeric error:   0.68
+Median absolute numeric error: 0.00
+Mean log10(1 + abs error):     0.0165
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 1000/1000 = 100.0000%
+  reversed position 1 (10^1 place): 996/1000 = 99.6000%
+  reversed position 2 (10^2 place): 992/1000 = 99.2000%
+  reversed position 3 (10^3 place): 999/1000 = 99.9000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 1000/1000 = 100.0000%
+  First 2 digit(s): 996/1000 = 99.6000%
+  First 3 digit(s): 991/1000 = 99.1000%
+  First 4 digit(s): 991/1000 = 99.1000%
+
+Results by operation
+  MUL: exact=99.1000%, digits=99.6750%, EOS=100.0000%, n=1000
+
+Saved results to results/pass2_width2/mul2_disjoint_20k_final_multest.json

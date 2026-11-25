@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_small_20k/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.239264631271363
+Evaluating 4000 examples from data/probe_v1/identity.jsonl
+
+Final results
+Exact accuracy:       1/4000 = 0.0250%
+Digit accuracy:       10774/32000 = 33.6687%
+EOS rate:             4000/4000 = 100.0000%
+Digit-only rate:      4000/4000 = 100.0000%
+Correct-length rate:  4000/4000 = 100.0000%
+Numeric parse rate:   4000/4000 = 100.0000%
+Mean token errors:    5.3065
+Median token errors:  5.0000
+Mean normalized error: 0.6633
+Mean absolute numeric error:   2133543.96
+Median absolute numeric error: 1618535.00
+Mean log10(1 + abs error):     6.0885
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 4000/4000 = 100.0000%
+  reversed position 1 (10^1 place): 954/4000 = 23.8500%
+  reversed position 2 (10^2 place): 467/4000 = 11.6750%
+  reversed position 3 (10^3 place): 383/4000 = 9.5750%
+  reversed position 4 (10^4 place): 407/4000 = 10.1750%
+  reversed position 5 (10^5 place): 452/4000 = 11.3000%
+  reversed position 6 (10^6 place): 833/4000 = 20.8250%
+  reversed position 7 (10^7 place): 3278/4000 = 81.9500%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 4000/4000 = 100.0000%
+  First 2 digit(s): 954/4000 = 23.8500%
+  First 3 digit(s): 119/4000 = 2.9750%
+  First 4 digit(s): 13/4000 = 0.3250%
+  First 5 digit(s): 2/4000 = 0.0500%
+  First 6 digit(s): 1/4000 = 0.0250%
+  First 7 digit(s): 1/4000 = 0.0250%
+  First 8 digit(s): 1/4000 = 0.0250%
+
+Results by operation
+  MUL: exact=0.0250%, digits=33.6687%, EOS=100.0000%, n=4000
+
+Saved results to results/pass1_step5/ARM_A__identity.json

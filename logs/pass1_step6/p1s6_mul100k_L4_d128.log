@@ -1,0 +1,73 @@
+Using device: cuda
+Train examples: 100000
+Val examples:   10000
+Vocab size:     18
+Parameters:     802,048
+step=00001 train_loss=2.8916
+step=01000 val_loss=1.4055
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 1.4055 at step 1000
+step=02000 train_loss=1.4299
+step=02000 val_loss=1.2839
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 1.2839 at step 2000
+step=03000 val_loss=1.1097
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 1.1097 at step 3000
+step=04000 train_loss=1.1279
+step=04000 val_loss=1.0897
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 1.0897 at step 4000
+step=05000 val_loss=1.0300
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 1.0300 at step 5000
+step=06000 train_loss=1.0263
+step=06000 val_loss=0.9997
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9997 at step 6000
+step=07000 val_loss=0.9968
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9968 at step 7000
+step=08000 train_loss=0.9908
+step=08000 val_loss=1.0004
+step=09000 val_loss=0.9596
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9596 at step 9000
+step=10000 train_loss=0.9688
+step=10000 val_loss=0.9601
+step=11000 val_loss=0.9385
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9385 at step 11000
+step=12000 train_loss=0.9432
+step=12000 val_loss=0.9342
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9342 at step 12000
+step=13000 val_loss=0.9087
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9087 at step 13000
+step=14000 train_loss=0.9101
+step=14000 val_loss=0.9013
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.9013 at step 14000
+step=15000 val_loss=0.8886
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.8886 at step 15000
+step=16000 train_loss=0.8865
+step=16000 val_loss=0.8695
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.8695 at step 16000
+step=17000 val_loss=0.8671
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.8671 at step 17000
+step=18000 train_loss=0.8621
+step=18000 val_loss=0.8875
+step=19000 val_loss=0.8472
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.8472 at step 19000
+step=20000 train_loss=0.8370
+step=20000 val_loss=0.8295
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/best.pt
+New best validation loss: 0.8295 at step 20000
+final_val_loss=0.8295
+Saved checkpoint to runs/p1s6_mul100k_L4_d128/final.pt
+Best validation loss: 0.8295 at step 20000

@@ -1,0 +1,128 @@
+{
+  "checkpoint": "runs/p5_structured_mul100_s123/final.pt",
+  "checkpoint_step": 20000,
+  "checkpoint_val_loss": 9.097420001029969,
+  "checkpoint_best_val_loss": 3.6419738054275514,
+  "data_path": "data/pass5/structured_sub_test.jsonl",
+  "evaluated_examples": 2000,
+  "max_new_tokens": 16,
+  "model_config": {
+    "vocab_size": 18,
+    "max_seq_len": 32,
+    "n_layers": 2,
+    "d_model": 128,
+    "n_heads": 4,
+    "d_mlp": 512,
+    "dropout": 0.0
+  },
+  "training_args": {
+    "train_path": "data/pass5/A_exp_mul100_structured.jsonl",
+    "val_path": "data/mul4_pool/mul_val.jsonl",
+    "output_dir": "runs/p5_structured_mul100_s123",
+    "seed": 123,
+    "batch_size": 256,
+    "max_steps": 20000,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "n_layers": 2,
+    "d_model": 128,
+    "n_heads": 4,
+    "d_mlp": 512,
+    "max_seq_len": 32,
+    "dropout": 0.0,
+    "log_every": 500,
+    "eval_every": 1000,
+    "num_workers": 0,
+    "ckpt_steps": "250,500,1000,2000,4000,8000,12000,16000,20000"
+  },
+  "metrics": {
+    "exact_correct": 1986,
+    "exact_accuracy": 0.993,
+    "eos_count": 2000,
+    "eos_rate": 1.0,
+    "digit_only_count": 2000,
+    "digit_only_rate": 1.0,
+    "correct_length_count": 2000,
+    "correct_length_rate": 1.0,
+    "numeric_parse_count": 2000,
+    "numeric_parse_rate": 1.0,
+    "total_correct_digits": 7983,
+    "total_expected_digits": 8000,
+    "digit_accuracy": 0.997875,
+    "mean_token_errors_per_answer": 0.0085,
+    "median_token_errors_per_answer": 0.0,
+    "mean_normalized_token_error": 0.002125,
+    "mean_absolute_numeric_error": 16.9,
+    "median_absolute_numeric_error": 0.0,
+    "mean_log10_one_plus_absolute_error": 0.022952497833222316
+  },
+  "position_metrics": [
+    {
+      "position": 0,
+      "correct": 2000,
+      "total": 2000,
+      "accuracy": 1.0
+    },
+    {
+      "position": 1,
+      "correct": 2000,
+      "total": 2000,
+      "accuracy": 1.0
+    },
+    {
+      "position": 2,
+      "correct": 1996,
+      "total": 2000,
+      "accuracy": 0.998
+    },
+    {
+      "position": 3,
+      "correct": 1987,
+      "total": 2000,
+      "accuracy": 0.9935
+    }
+  ],
+  "prefix_metrics": [
+    {
+      "prefix_length": 1,
+      "correct": 2000,
+      "total": 2000,
+      "accuracy": 1.0
+    },
+    {
+      "prefix_length": 2,
+      "correct": 2000,
+      "total": 2000,
+      "accuracy": 1.0
+    },
+    {
+      "prefix_length": 3,
+      "correct": 1996,
+      "total": 2000,
+      "accuracy": 0.998
+    },
+    {
+      "prefix_length": 4,
+      "correct": 1986,
+      "total": 2000,
+      "accuracy": 0.993
+    }
+  ],
+  "operation_metrics": {
+    "SUB": {
+      "examples": 2000,
+      "exact_correct": 1986,
+      "eos_count": 2000,
+      "digit_correct": 7983,
+      "digit_total": 8000,
+      "digit_only_count": 2000,
+      "correct_length_count": 2000,
+      "exact_accuracy": 0.993,
+      "eos_rate": 1.0,
+      "digit_only_rate": 1.0,
+      "correct_length_rate": 1.0,
+      "digit_accuracy": 0.997875
+    }
+  }
+}

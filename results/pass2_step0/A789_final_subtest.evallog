@@ -1,0 +1,38 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_seed789/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.355284428596496
+Evaluating 10000 examples from data/sub4_sampled/sub_test.jsonl
+
+Final results
+Exact accuracy:       10000/10000 = 100.0000%
+Digit accuracy:       40000/40000 = 100.0000%
+EOS rate:             10000/10000 = 100.0000%
+Digit-only rate:      10000/10000 = 100.0000%
+Correct-length rate:  10000/10000 = 100.0000%
+Numeric parse rate:   10000/10000 = 100.0000%
+Mean token errors:    0.0000
+Median token errors:  0.0000
+Mean normalized error: 0.0000
+Mean absolute numeric error:   0.00
+Median absolute numeric error: 0.00
+Mean log10(1 + abs error):     0.0000
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 10000/10000 = 100.0000%
+  reversed position 1 (10^1 place): 10000/10000 = 100.0000%
+  reversed position 2 (10^2 place): 10000/10000 = 100.0000%
+  reversed position 3 (10^3 place): 10000/10000 = 100.0000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 10000/10000 = 100.0000%
+  First 2 digit(s): 10000/10000 = 100.0000%
+  First 3 digit(s): 10000/10000 = 100.0000%
+  First 4 digit(s): 10000/10000 = 100.0000%
+
+Results by operation
+  SUB: exact=100.0000%, digits=100.0000%, EOS=100.0000%, n=10000
+
+Saved results to results/pass2_step0/A789_final_subtest.json

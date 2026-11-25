@@ -1,0 +1,60 @@
+Using device: cuda
+Train examples: 110000
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9237
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_000250.pt
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_000500.pt
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_001000.pt
+step=01000 train_loss=1.6179
+step=01000 val_loss=4.0106
+Saved checkpoint to runs/p5_shuffled_mul100_s101/best.pt
+New best validation loss: 4.0106 at step 1000
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_002000.pt
+step=02000 train_loss=1.4675
+step=02000 val_loss=4.5394
+step=03000 train_loss=1.4664
+step=03000 val_loss=4.7729
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_004000.pt
+step=04000 train_loss=1.4681
+step=04000 val_loss=4.9826
+step=05000 train_loss=1.4657
+step=05000 val_loss=5.1481
+step=06000 train_loss=1.4649
+step=06000 val_loss=5.2840
+step=07000 train_loss=1.4656
+step=07000 val_loss=5.3985
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_008000.pt
+step=08000 train_loss=1.4629
+step=08000 val_loss=5.4247
+step=09000 train_loss=1.4637
+step=09000 val_loss=5.6075
+step=10000 train_loss=1.4621
+step=10000 val_loss=5.3842
+step=11000 train_loss=1.4598
+step=11000 val_loss=5.5006
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_012000.pt
+step=12000 train_loss=1.4576
+step=12000 val_loss=5.6277
+step=13000 train_loss=1.4548
+step=13000 val_loss=5.4860
+step=14000 train_loss=1.4498
+step=14000 val_loss=5.4973
+step=15000 train_loss=1.4432
+step=15000 val_loss=5.5354
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_016000.pt
+step=16000 train_loss=1.4360
+step=16000 val_loss=5.4405
+step=17000 train_loss=1.4259
+step=17000 val_loss=5.4248
+step=18000 train_loss=1.4151
+step=18000 val_loss=5.3643
+step=19000 train_loss=1.4016
+step=19000 val_loss=5.3714
+Saved checkpoint to runs/p5_shuffled_mul100_s101/step_020000.pt
+step=20000 train_loss=1.3877
+step=20000 val_loss=5.4436
+final_val_loss=5.4436
+Saved checkpoint to runs/p5_shuffled_mul100_s101/final.pt
+Best validation loss: 4.0106 at step 1000

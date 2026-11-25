@@ -1,0 +1,21 @@
+Using device: cuda
+Train examples: 400
+Val examples:   100
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9202
+Saved checkpoint to repro_check/run/step_000100.pt
+step=00100 train_loss=1.5991
+step=00100 val_loss=1.3331
+Saved checkpoint to repro_check/run/best.pt
+New best validation loss: 1.3331 at step 100
+Saved checkpoint to repro_check/run/step_000200.pt
+step=00200 train_loss=0.9698
+step=00200 val_loss=1.2445
+Saved checkpoint to repro_check/run/best.pt
+New best validation loss: 1.2445 at step 200
+step=00300 train_loss=0.4778
+step=00300 val_loss=1.4195
+final_val_loss=1.4195
+Saved checkpoint to repro_check/run/final.pt
+Best validation loss: 1.2445 at step 200

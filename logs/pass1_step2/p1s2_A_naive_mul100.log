@@ -1,0 +1,81 @@
+Using device: cuda
+Train examples: 100100
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9148
+step=00500 train_loss=1.5574
+step=01000 train_loss=0.7310
+step=01000 val_loss=4.3029
+Saved checkpoint to runs/p1s2_A_naive_mul100/best.pt
+New best validation loss: 4.3029 at step 1000
+step=01500 train_loss=0.0614
+step=02000 train_loss=0.0147
+step=02000 val_loss=2.2813
+Saved checkpoint to runs/p1s2_A_naive_mul100/best.pt
+New best validation loss: 2.2813 at step 2000
+step=02500 train_loss=0.0080
+step=03000 train_loss=0.0035
+step=03000 val_loss=2.0492
+Saved checkpoint to runs/p1s2_A_naive_mul100/best.pt
+New best validation loss: 2.0492 at step 3000
+step=03500 train_loss=0.0032
+step=04000 train_loss=0.0121
+step=04000 val_loss=2.3303
+step=04500 train_loss=0.0066
+step=05000 train_loss=0.0030
+step=05000 val_loss=2.0107
+Saved checkpoint to runs/p1s2_A_naive_mul100/best.pt
+New best validation loss: 2.0107 at step 5000
+step=05500 train_loss=0.0059
+step=06000 train_loss=0.0038
+step=06000 val_loss=2.0652
+step=06500 train_loss=0.0039
+step=07000 train_loss=0.0039
+step=07000 val_loss=2.0894
+step=07500 train_loss=0.0027
+step=08000 train_loss=0.0049
+step=08000 val_loss=2.0037
+Saved checkpoint to runs/p1s2_A_naive_mul100/best.pt
+New best validation loss: 2.0037 at step 8000
+step=08500 train_loss=0.0026
+step=09000 train_loss=0.0053
+step=09000 val_loss=1.9900
+Saved checkpoint to runs/p1s2_A_naive_mul100/best.pt
+New best validation loss: 1.9900 at step 9000
+step=09500 train_loss=0.0027
+step=10000 train_loss=0.0043
+step=10000 val_loss=2.0075
+step=10500 train_loss=0.0027
+step=11000 train_loss=0.0026
+step=11000 val_loss=2.1054
+step=11500 train_loss=0.0048
+step=12000 train_loss=0.0027
+step=12000 val_loss=2.1709
+step=12500 train_loss=0.0036
+step=13000 train_loss=0.0027
+step=13000 val_loss=2.1695
+step=13500 train_loss=0.0022
+step=14000 train_loss=0.0033
+step=14000 val_loss=2.0370
+step=14500 train_loss=0.0024
+step=15000 train_loss=0.0021
+step=15000 val_loss=2.2789
+step=15500 train_loss=0.0038
+step=16000 train_loss=0.0027
+step=16000 val_loss=2.1917
+step=16500 train_loss=0.0020
+step=17000 train_loss=0.0028
+step=17000 val_loss=2.7172
+step=17500 train_loss=0.0019
+step=18000 train_loss=0.0019
+step=18000 val_loss=2.7072
+step=18500 train_loss=0.0028
+step=19000 train_loss=0.0019
+step=19000 val_loss=2.4931
+step=19500 train_loss=0.0018
+step=20000 train_loss=0.0017
+step=20000 val_loss=2.9028
+final_val_loss=2.9028
+Saved checkpoint to runs/p1s2_A_naive_mul100/final.pt
+Best validation loss: 1.9900 at step 9000

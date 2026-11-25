@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_seed456/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.38335896730423
+Evaluating 10000 examples from data/mul4_fixed1000/mul_test.jsonl
+
+Final results
+Exact accuracy:       2/10000 = 0.0200%
+Digit accuracy:       27123/80000 = 33.9038%
+EOS rate:             10000/10000 = 100.0000%
+Digit-only rate:      10000/10000 = 100.0000%
+Correct-length rate:  9988/10000 = 99.8800%
+Numeric parse rate:   10000/10000 = 100.0000%
+Mean token errors:    5.2877
+Median token errors:  5.0000
+Mean normalized error: 0.6610
+Mean absolute numeric error:   2012619.88
+Median absolute numeric error: 1468600.00
+Mean log10(1 + abs error):     6.0627
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 10000/10000 = 100.0000%
+  reversed position 1 (10^1 place): 2314/10000 = 23.1400%
+  reversed position 2 (10^2 place): 1104/10000 = 11.0400%
+  reversed position 3 (10^3 place): 1055/10000 = 10.5500%
+  reversed position 4 (10^4 place): 1007/10000 = 10.0700%
+  reversed position 5 (10^5 place): 1030/10000 = 10.3000%
+  reversed position 6 (10^6 place): 2202/10000 = 22.0200%
+  reversed position 7 (10^7 place): 8411/10000 = 84.1100%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 10000/10000 = 100.0000%
+  First 2 digit(s): 2314/10000 = 23.1400%
+  First 3 digit(s): 270/10000 = 2.7000%
+  First 4 digit(s): 39/10000 = 0.3900%
+  First 5 digit(s): 6/10000 = 0.0600%
+  First 6 digit(s): 2/10000 = 0.0200%
+  First 7 digit(s): 2/10000 = 0.0200%
+  First 8 digit(s): 2/10000 = 0.0200%
+
+Results by operation
+  MUL: exact=0.0200%, digits=33.9038%, EOS=100.0000%, n=10000
+
+Saved results to results/pass1_step1/A_seed456_final_multest.json

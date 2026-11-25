@@ -1,0 +1,38 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelB_small_20k/best.pt
+Checkpoint step: 2000
+Checkpoint val:  1.5341886758804322
+Evaluating 10000 examples from data/sub4_sampled/sub_test.jsonl
+
+Final results
+Exact accuracy:       9973/10000 = 99.7300%
+Digit accuracy:       39968/40000 = 99.9200%
+EOS rate:             10000/10000 = 100.0000%
+Digit-only rate:      10000/10000 = 100.0000%
+Correct-length rate:  10000/10000 = 100.0000%
+Numeric parse rate:   10000/10000 = 100.0000%
+Mean token errors:    0.0032
+Median token errors:  0.0000
+Mean normalized error: 0.0008
+Mean absolute numeric error:   1.17
+Median absolute numeric error: 0.00
+Mean log10(1 + abs error):     0.0047
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 10000/10000 = 100.0000%
+  reversed position 1 (10^1 place): 9987/10000 = 99.8700%
+  reversed position 2 (10^2 place): 9985/10000 = 99.8500%
+  reversed position 3 (10^3 place): 9996/10000 = 99.9600%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 10000/10000 = 100.0000%
+  First 2 digit(s): 9987/10000 = 99.8700%
+  First 3 digit(s): 9973/10000 = 99.7300%
+  First 4 digit(s): 9973/10000 = 99.7300%
+
+Results by operation
+  SUB: exact=99.7300%, digits=99.9200%, EOS=100.0000%, n=10000
+
+Saved results to results/pass2_step0/B123_best_subtest.json
