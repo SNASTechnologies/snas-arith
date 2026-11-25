@@ -16,20 +16,22 @@ JOBFILE="$1"; shift
 GPUS=($1); shift
 EXTRA=("$@")
 N=${#GPUS[@]}
-TOTAL=$(grep -cve '^\s*$' "$JOBFILE")
+JOBLIST=$(mktemp); trap 'rm -f "$JOBLIST"' EXIT
+grep -ve '^[[:space:]]*$' "$JOBFILE" > "$JOBLIST" || true   # chunk over job lines, not blank lines
+TOTAL=$(( $(wc -l < "$JOBLIST") ))
 PER=$(( (TOTAL + N - 1) / N ))
 echo "dispatching $TOTAL evals over ${N} gpu(s): ${GPUS[*]}  (<=$PER each)"
 
 for i in "${!GPUS[@]}"; do
   (
     START=$(( i * PER + 1 )); END=$(( START + PER - 1 ))
-    sed -n "${START},${END}p" "$JOBFILE" | while IFS=$'\t' read -r CKPT DATA OUT; do
+    sed -n "${START},${END}p" "$JOBLIST" | while IFS=$'\t' read -r CKPT DATA OUT; do
       [ -z "${CKPT:-}" ] && continue
       if [ -e "$OUT" ]; then echo "SKIP(exists) $OUT"; continue; fi
       mkdir -p "$(dirname "$OUT")"
       CUDA_VISIBLE_DEVICES="${GPUS[$i]}" "${PYTHON:-python3}" -m src.eval \
         --checkpoint "$CKPT" --data-path "$DATA" --results-json "$OUT" \
-        --print-examples 0 --print-failures 0 --max-new-tokens 16 "${EXTRA[@]}" \
+        --print-examples 0 --print-failures 0 --max-new-tokens 16 ${EXTRA[@]+"${EXTRA[@]}"} \
         > "${OUT%.json}.evallog" 2>&1 \
         && echo "ok   $OUT" || echo "FAIL $OUT (see ${OUT%.json}.evallog)"
     done

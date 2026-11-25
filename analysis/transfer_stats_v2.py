@@ -50,6 +50,9 @@ def main() -> None:
     seeds = sorted(set(A) & set(B))
     if not seeds:
         raise SystemExit(f"no seed-matched pairs for {pa} / {pb} at [{ck}]")
+    if len(seeds) < 2:
+        raise SystemExit(f"only {len(seeds)} seed-matched pair for {pa} / {pb} at [{ck}]; "
+                         "paired statistics need at least two")
 
     npos = len(A[seeds[0]]["pos"])
     steps = sorted({A[s]["step"] for s in seeds} | {B[s]["step"] for s in seeds})

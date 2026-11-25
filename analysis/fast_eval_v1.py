@@ -49,7 +49,7 @@ def greedy(model, tok, prompts, max_new):
         done = torch.zeros(len(chunk), dtype=torch.bool, device=DEV)
         gen = []
         for _ in range(max_new):
-            if ids.shape[1] >= model.config.maxSeqLen:
+            if ids.shape[1] > model.config.maxSeqLen:     # as src.eval: the model accepts maxSeqLen positions
                 break
             am = torch.ones_like(ids, dtype=torch.bool)
             nxt = model(ids, attentionMask=am)[:, -1].argmax(-1)
@@ -218,7 +218,8 @@ def main() -> None:
     if os.path.exists(out):
         print(f"REFUSING to overwrite {out}")
         return
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    if os.path.dirname(out):                            # a bare filename has no folder to create
+        os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(res, open(out, "w"), indent=2, default=str)
     m = res["metrics"]
     print(f"{out}  exact={m['exact_accuracy']:.4f} digit={m['digit_accuracy']:.4f}")

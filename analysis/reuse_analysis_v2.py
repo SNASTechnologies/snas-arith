@@ -91,6 +91,9 @@ def main() -> None:
     seeds = sorted(set(M) & set(C))
     if not seeds:
         raise SystemExit(f"no seed-matched interp results for {pm} / {pc}")
+    if len(seeds) < 2:
+        raise SystemExit(f"only {len(seeds)} seed-matched result for {pm} / {pc}; "
+                         "paired statistics need at least two")
 
     comps = list(M[seeds[0]]["drop"])
     npos = len(M[seeds[0]]["baseline"])

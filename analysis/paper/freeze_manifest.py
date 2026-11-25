@@ -12,11 +12,12 @@ Produces two machine-readable manifests:
       config, optimiser arguments, and the SHA-256 of the train and validation
       corpora it was trained on.
 
-Both are idempotent and safe to re-run. Hashing ~780 MB of checkpoints takes a
+Both are idempotent and safe to re-run, and refuse to drop files from an existing
+record unless --force is given. Hashing ~780 MB of checkpoints takes a
 couple of minutes; --skip-hash omits checkpoint content hashes for a fast pass
 (written to repro_logs/; the recorded inventory is never replaced).
 
-Usage: python -m analysis.paper.freeze_manifest [--skip-hash]
+Usage: python -m analysis.paper.freeze_manifest [--skip-hash] [--force]
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ import re
 import sys
 
 OUT = "provenance"
+FORCE = "--force" in sys.argv     # allow recording fewer files than the existing record
 
 
 def sha(path, chunk=1 << 20):
@@ -130,6 +132,13 @@ def data_manifest():
     out = {"note": "Every dataset used or produced by the project. Keys are repo-relative "
                    "paths. Leakage is keyed on (op, a, b) and (op, result).",
            "datasets": entries, "leakage_audit": leak}
+    old = f"{OUT}/paper_data_manifest.json"
+    recorded = json.load(open(old)).get("datasets", {}) if os.path.exists(old) else {}
+    dropped = sorted(set(recorded) - set(entries))
+    if dropped and not FORCE:                 # e.g. a fresh clone before `reproduce.py data`
+        print(f"  REFUSING to write {old}: {len(dropped)} recorded datasets are not on disk "
+              f"(e.g. {dropped[:3]}); run `python reproduce.py data` first, or pass --force")
+        sys.exit(1)
     bad = [k for k, v in entries.items() if v["hash_matches_manifest"] is False]
     if bad:                                   # never record a file that fails its own manifest
         print(f"  REFUSING to write {OUT}/paper_data_manifest.json: {len(bad)} datasets differ "
@@ -184,6 +193,13 @@ def checkpoint_inventory(skip_hash=False):
         }
         if (i + 1) % 60 == 0:
             print(f"    ...{i + 1}/{len(cks)}")
+    old = f"{OUT}/checkpoint_inventory.json"
+    recorded = json.load(open(old)).get("checkpoints", {}) if os.path.exists(old) else {}
+    dropped = sorted(set(recorded) - set(inv))
+    if dropped and not skip_hash and not FORCE:
+        print(f"  REFUSING to write {old}: {len(dropped)} recorded checkpoints are not on disk "
+              f"(e.g. {dropped[:3]}); place the archived checkpoints under runs/ first, or pass --force")
+        sys.exit(1)
     # --skip-hash is a quick look; it must never replace the recorded hashes
     target = ("repro_logs/checkpoint_inventory_unhashed.json" if skip_hash
               else f"{OUT}/checkpoint_inventory.json")
