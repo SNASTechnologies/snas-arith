@@ -1,0 +1,5 @@
+runs/p1s3_mulonly_uniq100000_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step6/L2_d128_best.json
+runs/p1s6_mul100k_L2_d256/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step6/L2_d256_best.json
+runs/p1s6_mul100k_L4_d128/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step6/L4_d128_best.json
+runs/p1s6_mul100k_L4_d256/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step6/L4_d256_best.json
+runs/p1s6_mul100k_L8_d128/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step6/L8_d128_best.json

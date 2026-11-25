@@ -1,0 +1,4 @@
+runs/p3p1_mul100k_60k_s101/best.pt	data/mul4_pool/mul_test.jsonl	results/pass3_p1/p3p1_mul100k_60k_s101_best.json
+runs/p3p1_mul100k_60k_s456/best.pt	data/mul4_pool/mul_test.jsonl	results/pass3_p1/p3p1_mul100k_60k_s456_best.json
+runs/p3p1_mul100k_60k_s789/best.pt	data/mul4_pool/mul_test.jsonl	results/pass3_p1/p3p1_mul100k_60k_s789_best.json
+runs/p3p1_mul1M_200k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass3_p1/mul1M_200k_partial.json

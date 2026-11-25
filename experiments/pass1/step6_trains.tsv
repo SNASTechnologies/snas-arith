@@ -1,0 +1,4 @@
+runs/p1s6_mul100k_L4_d128	data/mul4_sub/mul_uniq100000.jsonl	data/mul4_pool/mul_val.jsonl	--seed 123 --batch-size 256 --learning-rate 3e-4 --max-steps 20000 --log-every 2000 --eval-every 1000 --n-layers 4 --d-model 128 --d-mlp 512
+runs/p1s6_mul100k_L8_d128	data/mul4_sub/mul_uniq100000.jsonl	data/mul4_pool/mul_val.jsonl	--seed 123 --batch-size 256 --learning-rate 3e-4 --max-steps 20000 --log-every 2000 --eval-every 1000 --n-layers 8 --d-model 128 --d-mlp 512
+runs/p1s6_mul100k_L2_d256	data/mul4_sub/mul_uniq100000.jsonl	data/mul4_pool/mul_val.jsonl	--seed 123 --batch-size 256 --learning-rate 3e-4 --max-steps 20000 --log-every 2000 --eval-every 1000 --n-layers 2 --d-model 256 --d-mlp 1024
+runs/p1s6_mul100k_L4_d256	data/mul4_sub/mul_uniq100000.jsonl	data/mul4_pool/mul_val.jsonl	--seed 123 --batch-size 256 --learning-rate 3e-4 --max-steps 20000 --log-every 2000 --eval-every 1000 --n-layers 4 --d-model 256 --d-mlp 1024

@@ -1,0 +1,6 @@
+runs/p1s4_S10k_N1000	data/pass1_step4/S10k_N1000.jsonl	data/mul4_pool/mul_val.jsonl	--max-steps 20000 --seed 123 --batch-size 256 --learning-rate 3e-4 --log-every 1000 --eval-every 1000
+runs/p1s4_S100k_N1000	data/pass1_step4/S100k_N1000.jsonl	data/mul4_pool/mul_val.jsonl	--max-steps 20000 --seed 123 --batch-size 256 --learning-rate 3e-4 --log-every 1000 --eval-every 1000
+runs/p1s4_S1M_N1000	data/pass1_step4/S1M_N1000.jsonl	data/mul4_pool/mul_val.jsonl	--max-steps 20000 --seed 123 --batch-size 256 --learning-rate 3e-4 --log-every 1000 --eval-every 1000
+runs/p1s4_S1M_N100000	data/pass1_step4/S1M_N100000.jsonl	data/mul4_pool/mul_val.jsonl	--max-steps 20000 --seed 123 --batch-size 256 --learning-rate 3e-4 --log-every 1000 --eval-every 1000
+runs/p1s4_S0_N1000	data/mul4_sub/mul_uniq1000.jsonl	data/mul4_pool/mul_val.jsonl	--max-steps 1818 --seed 123 --batch-size 256 --learning-rate 3e-4 --log-every 1000 --eval-every 1000
+runs/p1s4_S0_N100000	data/mul4_sub/mul_uniq100000.jsonl	data/mul4_pool/mul_val.jsonl	--max-steps 1818 --seed 123 --batch-size 256 --learning-rate 3e-4 --log-every 1000 --eval-every 1000

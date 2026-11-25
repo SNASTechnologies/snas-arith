@@ -1,0 +1,148 @@
+GPU 2 — Model A, seed 789
+
+CUDA_VISIBLE_DEVICES=2 python -m src.train \
+  --train-path data/paper4_ab_exposure/modelA_train.jsonl \
+  --val-path data/mul4_fixed1000/mul_val.jsonl \
+  --output-dir runs/paper4_exposure_modelA_seed789 \
+  --max-steps 20000 \
+  --batch-size 256 \
+  --learning-rate 3e-4 \
+  --max-seq-len 32 \
+  --seed 789 \
+  --log-every 200 \
+  --eval-every 1000 \
+  2>&1 | tee logs/paper4_exposure_modelA_seed789.log
+  
+Using device: cuda
+Train examples: 110000
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9010
+step=00200 train_loss=1.7939
+step=00400 train_loss=1.5631
+step=00600 train_loss=1.2914
+step=00800 train_loss=1.0191
+step=01000 train_loss=0.9052
+step=01000 val_loss=1.6466
+Saved checkpoint to runs/paper4_exposure_modelA_seed789/best.pt
+New best validation loss: 1.6466 at step 1000
+step=01200 train_loss=0.3732
+step=01400 train_loss=0.2519
+step=01600 train_loss=0.2279
+step=01800 train_loss=0.2223
+step=02000 train_loss=0.2196
+step=02000 val_loss=1.5325
+Saved checkpoint to runs/paper4_exposure_modelA_seed789/best.pt
+New best validation loss: 1.5325 at step 2000
+step=02200 train_loss=0.2149
+step=02400 train_loss=0.2142
+step=02600 train_loss=0.2024
+step=02800 train_loss=0.2049
+step=03000 train_loss=0.1964
+step=03000 val_loss=1.6415
+step=03200 train_loss=0.1904
+step=03400 train_loss=0.1823
+step=03600 train_loss=0.1726
+step=03800 train_loss=0.1570
+step=04000 train_loss=0.1399
+step=04000 val_loss=2.2575
+step=04200 train_loss=0.1236
+step=04400 train_loss=0.1010
+step=04600 train_loss=0.0756
+step=04800 train_loss=0.0542
+step=05000 train_loss=0.0395
+step=05000 val_loss=4.0027
+step=05200 train_loss=0.0284
+step=05400 train_loss=0.0200
+step=05600 train_loss=0.0167
+step=05800 train_loss=0.0144
+step=06000 train_loss=0.0124
+step=06000 val_loss=4.8454
+step=06200 train_loss=0.0104
+step=06400 train_loss=0.0100
+step=06600 train_loss=0.0091
+step=06800 train_loss=0.0098
+step=07000 train_loss=0.0074
+step=07000 val_loss=5.3304
+step=07200 train_loss=0.0067
+step=07400 train_loss=0.0079
+step=07600 train_loss=0.0079
+step=07800 train_loss=0.0063
+step=08000 train_loss=0.0054
+step=08000 val_loss=5.8006
+step=08200 train_loss=0.0077
+step=08400 train_loss=0.0063
+step=08600 train_loss=0.0070
+step=08800 train_loss=0.0020
+step=09000 train_loss=0.0021
+step=09000 val_loss=6.0135
+step=09200 train_loss=0.0079
+step=09400 train_loss=0.0083
+step=09600 train_loss=0.0028
+step=09800 train_loss=0.0035
+step=10000 train_loss=0.0083
+step=10000 val_loss=5.8764
+step=10200 train_loss=0.0067
+step=10400 train_loss=0.0035
+step=10600 train_loss=0.0003
+step=10800 train_loss=0.0000
+step=11000 train_loss=0.0000
+step=11000 val_loss=6.2992
+step=11200 train_loss=0.0000
+step=11400 train_loss=0.0000
+step=11600 train_loss=0.0000
+step=11800 train_loss=0.0000
+step=12000 train_loss=0.0000
+step=12000 val_loss=6.4221
+step=12200 train_loss=0.0000
+step=12400 train_loss=0.0000
+step=12600 train_loss=0.0000
+step=12800 train_loss=0.0000
+step=13000 train_loss=0.0000
+step=13000 val_loss=6.5159
+step=13200 train_loss=0.0000
+step=13400 train_loss=0.0000
+step=13600 train_loss=0.0000
+step=13800 train_loss=0.0000
+step=14000 train_loss=0.0000
+step=14000 val_loss=6.6106
+step=14200 train_loss=0.0000
+step=14400 train_loss=0.0000
+step=14600 train_loss=0.0000
+step=14800 train_loss=0.0000
+step=15000 train_loss=0.0000
+step=15000 val_loss=6.7093
+step=15200 train_loss=0.0000
+step=15400 train_loss=0.0000
+step=15600 train_loss=0.0000
+step=15800 train_loss=0.0000
+step=16000 train_loss=0.0000
+step=16000 val_loss=6.8198
+step=16200 train_loss=0.0000
+step=16400 train_loss=0.0000
+step=16600 train_loss=0.0000
+step=16800 train_loss=0.0000
+step=17000 train_loss=0.0000
+step=17000 val_loss=6.9367
+step=17200 train_loss=0.0000
+step=17400 train_loss=0.0000
+step=17600 train_loss=0.0000
+step=17800 train_loss=0.0000
+step=18000 train_loss=0.0000
+step=18000 val_loss=7.0659
+step=18200 train_loss=0.0000
+step=18400 train_loss=0.0000
+step=18600 train_loss=0.0000
+step=18800 train_loss=0.0000
+step=19000 train_loss=0.0000
+step=19000 val_loss=7.2066
+step=19200 train_loss=0.0000
+step=19400 train_loss=0.0000
+step=19600 train_loss=0.0000
+step=19800 train_loss=0.0000
+step=20000 train_loss=0.0000
+step=20000 val_loss=7.3553
+final_val_loss=7.3553
+Saved checkpoint to runs/paper4_exposure_modelA_seed789/final.pt
+Best validation loss: 1.5325 at step 2000
