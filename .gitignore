@@ -216,3 +216,82 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ===========================================================================
+# Reproduction and validation files
+# ===========================================================================
+# ---------------------------------------------------------------------------
+# Python environment
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+env/
+# a virtualenv created directly in the repository root
+/bin/
+/lib/
+/lib64
+/include/
+/share/
+/pyvenv.cfg
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ---------------------------------------------------------------------------
+# Large artifacts, archived separately; their hashes are tracked here
+# ---------------------------------------------------------------------------
+# Training logs are part of the record (the Python template above ignores *.log)
+!/logs/**/*.log
+
+# Model checkpoints -- hashes in provenance/checkpoint_inventory.json
+*.pt
+
+# Checksum list shipped inside the separate archive (covers every archived file)
+/SHA256SUMS
+
+# Datasets -- regenerate bit-for-bit with `python reproduce.py data`;
+# hashes in data/**/*manifest*.json and provenance/paper_data_manifest.json
+*.jsonl
+
+# Datasets that cannot be regenerated (no generation parameters were
+# recorded). Several are inputs to otherwise-derivable datasets, so they ship.
+!/data/add2_disjoint/*.jsonl
+!/data/sub2_disjoint/*.jsonl
+!/data/addsub2_disjoint/*.jsonl
+!/data/mul2_disjoint/*.jsonl
+!/data/transfer2_mul100/*.jsonl
+!/data/transfer2_mul100_repeat120/*.jsonl
+!/data/transfer2_mul1000/mul1000_train.jsonl
+!/data/transfer2_mul1000/addsub_plus_mul1000_train.jsonl
+!/data/debug_add*.jsonl
+
+# ---------------------------------------------------------------------------
+# Scratch output of the reproduction tools
+# ---------------------------------------------------------------------------
+# analysis/paper/repro_test.sh deletes and rewrites repro_check/ on every run.
+# The record of the original run is tracked. Data generation is bit-exact, so
+# the two data manifests come back unchanged; the training-dependent files
+# (02-04 logs, eval_src.json, the two .tsv summaries) differ between runs
+# because GPU training is not bit-reproducible. `git checkout -- repro_check`
+# restores the original record. The run's checkpoints are archived separately.
+/repro_check/*
+!/repro_check/*.log
+!/repro_check/*.tsv
+!/repro_check/eval_src.json
+!/repro_check/data/
+!/repro_check/data_again/
+/repro_check/data/*
+/repro_check/data_again/*
+!/repro_check/data/mul_manifest.json
+!/repro_check/data_again/mul_manifest.json
+/repro_logs/
+
+# ---------------------------------------------------------------------------
+# Editor and OS files
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
