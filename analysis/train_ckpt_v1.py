@@ -24,6 +24,7 @@ from torch.utils.data import DataLoader
 from src.dataset import ArithmeticJSONLDataset, collateArithmeticBatch
 from src.model import TinyDecoderOnlyTransformer, TransformerConfig
 from src.tokenizer import ArithmeticTokenizer
+from src.train import plainArgs
 
 
 def seed_everything(seed: int) -> None:
@@ -147,7 +148,7 @@ def save_checkpoint(
         "model_state_dict": model.state_dict(),
         "model_config": config.toDict(),
         "token_to_id": tokenizer.tokenToId,
-        "args": vars(args),
+        "args": plainArgs(args),   # plain strings, as src.train saves them
         "val_loss": val_loss,
         "best_val_loss": best_val_loss,
     }

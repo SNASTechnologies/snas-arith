@@ -82,6 +82,31 @@ def content_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+SOURCE_PATH_FIELD = re.compile(rb'("_source_path":\s*")((?:[^"\\]|\\.)*)(")')
+
+
+def normalize_source_paths(path: Path, out_root: Path | None) -> bool:
+    """Rewrite each row's _source_path to its canonical repository-relative POSIX form.
+
+    src.make_mixed_dataset records str(source path): that carries the --out-root
+    prefix in a sandbox rebuild and backslashes on Windows. Neither is part of the
+    dataset, and both would change its bytes and hash. Returns True if rewritten.
+    """
+    prefix = (out_root.as_posix().rstrip("/") + "/").encode() if out_root else None
+    raw = path.read_bytes()
+
+    def canonical(m: re.Match) -> bytes:
+        value = m.group(2).replace(b"\\\\", b"/")       # JSON-escaped backslash -> /
+        if prefix and value.startswith(prefix):
+            value = value[len(prefix):]
+        return m.group(1) + value + m.group(3)
+
+    new = SOURCE_PATH_FIELD.sub(canonical, raw)
+    if new != raw:
+        path.write_bytes(new)
+    return new != raw
+
+
 def run(cmd: list[str], gpu: str | None = None, log: Path | None = None) -> int:
     """Run a subprocess from the project root. `gpu` sets CUDA_VISIBLE_DEVICES."""
     env = dict(os.environ)
@@ -166,6 +191,8 @@ def derive_command(man: dict, remap: dict[str, str], out_root: Path | None) -> l
                "--seed", str(man["seed"]), "--output-dir", outdir]
         if not man.get("reversed_digits", True):
             cmd.append("--normal-digits")
+        if man.get("eval_splits_first"):
+            cmd.append("--eval-splits-first")
         return cmd
 
     if "splits" in man and man.get("policy", "").startswith("product-disjoint"):
@@ -317,6 +344,7 @@ def cmd_data(args: argparse.Namespace) -> int:
                 remap[label] = str(out_root / label)
             continue
         print(f"  build    {label}")
+        tracked_manifest = path.read_bytes() if path.exists() else None   # restored after the run
         logf = (ROOT / "repro_logs" / (Path(label).stem + ".log")) if args.quiet else None
 
         # Product-disjoint splitters refuse to write into an existing directory
@@ -340,11 +368,19 @@ def cmd_data(args: argparse.Namespace) -> int:
                 rc = run(cmd, log=logf)
         else:
             rc = run(cmd, log=logf)
+        if tracked_manifest is not None and path.read_bytes() != tracked_manifest:
+            path.write_bytes(tracked_manifest)
+            print(f"    restored tracked manifest {path.relative_to(ROOT).as_posix()}")
         if rc != 0:
             print(f"    FAILED (exit {rc})")
             failed += 1
             continue
         built += 1
+        if "sources" in man:                              # make_mixed_dataset output
+            for rel in outs:
+                f = ROOT / (out_root / rel if out_root else Path(rel))
+                if f.exists() and normalize_source_paths(f, out_root):
+                    print(f"    normalised _source_path in {rel}")
         for rel, want in outs.items():
             f = ROOT / (out_root / rel if out_root else Path(rel))
             if not f.exists():
@@ -402,7 +438,11 @@ def _dispatch(jobs: list[list[str]], gpus: list[str], logs: list[Path]) -> int:
     while queue or running:
         while queue and len(running) < max(1, len(gpus)):
             cmd, log = queue.pop(0)
-            gpu = gpus[len(running) % len(gpus)] if gpus else None
+            free = list(gpus)                            # devices not held by a running job
+            for _, held, _ in running:
+                if held in free:
+                    free.remove(held)
+            gpu = free[0] if gpus else None
             log.parent.mkdir(parents=True, exist_ok=True)
             fh = log.open("w", encoding="utf-8")
             env = dict(os.environ)
@@ -434,7 +474,7 @@ def cmd_train(args: argparse.Namespace) -> int:
     gpus = args.gpus.split(",") if args.gpus else []
     cmds, logs = [], []
     for row in _read_jobs(Path(args.jobs)):
-        out, train, val, extra = row[0], row[1], row[2], (row[3] if len(row) > 3 else "")
+        out, train, val, extra = row[0], row[1], row[2], " ".join(row[3:])   # as run_trains.sh
         if (ROOT / out).exists() and not args.force:
             print(f"  skip (exists) {out}")
             continue

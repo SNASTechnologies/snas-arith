@@ -13,7 +13,8 @@ Produces two machine-readable manifests:
       corpora it was trained on.
 
 Both are idempotent and safe to re-run. Hashing ~780 MB of checkpoints takes a
-couple of minutes; --skip-hash omits checkpoint content hashes for a fast pass.
+couple of minutes; --skip-hash omits checkpoint content hashes for a fast pass
+(written to repro_logs/; the recorded inventory is never replaced).
 
 Usage: python -m analysis.paper.freeze_manifest [--skip-hash]
 """
@@ -129,9 +130,13 @@ def data_manifest():
     out = {"note": "Every dataset used or produced by the project. Keys are repo-relative "
                    "paths. Leakage is keyed on (op, a, b) and (op, result).",
            "datasets": entries, "leakage_audit": leak}
+    bad = [k for k, v in entries.items() if v["hash_matches_manifest"] is False]
+    if bad:                                   # never record a file that fails its own manifest
+        print(f"  REFUSING to write {OUT}/paper_data_manifest.json: {len(bad)} datasets differ "
+              f"from the hash their manifest declares: {bad[:5]}")
+        sys.exit(1)
     os.makedirs(OUT, exist_ok=True)
     json.dump(out, open(f"{OUT}/paper_data_manifest.json", "w"), indent=1, sort_keys=True)
-    bad = [k for k, v in entries.items() if v["hash_matches_manifest"] is False]
     print(f"  datasets: {len(entries)}   split families audited: {len(leak)}")
     print(f"  hash mismatches vs declaring manifest: {len(bad)}{bad[:3]}")
     return out
@@ -179,11 +184,16 @@ def checkpoint_inventory(skip_hash=False):
         }
         if (i + 1) % 60 == 0:
             print(f"    ...{i + 1}/{len(cks)}")
-    os.makedirs(OUT, exist_ok=True)
+    # --skip-hash is a quick look; it must never replace the recorded hashes
+    target = ("repro_logs/checkpoint_inventory_unhashed.json" if skip_hash
+              else f"{OUT}/checkpoint_inventory.json")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
     json.dump({"note": "Every checkpoint on disk with its provenance. checkpoint_sha256 "
                        "is null if generated with --skip-hash.",
                "checkpoints": inv},
-              open(f"{OUT}/checkpoint_inventory.json", "w"), indent=1, sort_keys=True)
+              open(target, "w"), indent=1, sort_keys=True)
+    if skip_hash:
+        print(f"  --skip-hash: wrote {target}; {OUT}/checkpoint_inventory.json left unchanged")
     kinds = {}
     for v in inv.values():
         kinds[v["checkpoint_kind"]] = kinds.get(v["checkpoint_kind"], 0) + 1
