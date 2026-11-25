@@ -1,0 +1,20 @@
+{
+  "output": "data/pass3/mul1000_clean.jsonl",
+  "output_sha256": "6623c90ab703b2af22e66e58fcb528651054b23c11c19b42a99705a67b71f61e",
+  "total_rows": 1000,
+  "shuffle": false,
+  "seed": 5002,
+  "repeat_if_needed": false,
+  "op_counts": {
+    "MUL": 1000
+  },
+  "sources": [
+    {
+      "path": "data/mul2_clean/mul_train.jsonl",
+      "sha256": "34746d6041dd16e54bea1a4e1a06a16b8d6c05791b5c6cb532ef0da970c742dd",
+      "available_rows": 7996,
+      "taken_rows": 1000,
+      "take_arg": "1000"
+    }
+  ]
+}

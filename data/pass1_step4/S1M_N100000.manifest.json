@@ -1,0 +1,36 @@
+{
+  "output": "data/pass1_step4/S1M_N100000.jsonl",
+  "output_sha256": "1276fffa96a1a4df1a888ec37c60a9bdbf4391ce41f9c43d1f7fc8d9bc442e11",
+  "total_rows": 1100000,
+  "shuffle": true,
+  "seed": 3001,
+  "repeat_if_needed": true,
+  "op_counts": {
+    "SUB": 500000,
+    "ADD": 500000,
+    "MUL": 100000
+  },
+  "sources": [
+    {
+      "path": "data/add4_sampled/add_train.jsonl",
+      "sha256": "a49122ed7a5cfff860db5b8a0bdf14bcc755289943429b7a34fac1a477927930",
+      "available_rows": 500000,
+      "taken_rows": 500000,
+      "take_arg": "500000"
+    },
+    {
+      "path": "data/sub4_sampled/sub_train.jsonl",
+      "sha256": "0b66523ef87af91733202e0bc00ba4deb7a937556f23cd6ad8a0f764aecc85d4",
+      "available_rows": 500000,
+      "taken_rows": 500000,
+      "take_arg": "500000"
+    },
+    {
+      "path": "data/mul4_sub/mul_uniq100000.jsonl",
+      "sha256": "1c38723540cf89e1ed449f5f88b1c6dcbc71ff941d093fba580f983ad73205ce",
+      "available_rows": 100000,
+      "taken_rows": 100000,
+      "take_arg": "100000"
+    }
+  ]
+}

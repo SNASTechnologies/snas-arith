@@ -1,0 +1,28 @@
+{
+  "seed": 5001,
+  "policy": "product-disjoint (commuted twins co-assigned)",
+  "digit_width": 2,
+  "splits": {
+    "train": {
+      "rows": 7996,
+      "distinct_products": 2268,
+      "sha256": "34746d6041dd16e54bea1a4e1a06a16b8d6c05791b5c6cb532ef0da970c742dd"
+    },
+    "val": {
+      "rows": 1001,
+      "distinct_products": 305,
+      "sha256": "238ab808bf861a92292c4e8504f1c6b211cc26360af248a26d1163446f73bd1d",
+      "exact_pair_leak": 0.0,
+      "commuted_twin_leak": 0.0,
+      "product_collision": 0.0
+    },
+    "test": {
+      "rows": 1003,
+      "distinct_products": 297,
+      "sha256": "79837bd3a97cee81c57e1c49c7c47bc2d9b763c1ec10033f56590bec0a9c1419",
+      "exact_pair_leak": 0.0,
+      "commuted_twin_leak": 0.0,
+      "product_collision": 0.0
+    }
+  }
+}
