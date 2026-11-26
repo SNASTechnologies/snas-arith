@@ -133,7 +133,8 @@ The design compares three arms that differ only in their auxiliary task:
 
 The multiplication rows are byte-for-byte identical in all three arms.
 `analysis/make_synthetic_aux_v1.py` builds the two control datasets from a
-frozen design with a built-in acceptance test. The data are in `data/pass5/`.
+frozen design with a built-in acceptance test. The data are in `data/pass5/`,
+and the training logs in `logs/pass5/`.
 
 The control arms were trained with `analysis/train_ckpt_v1.py`, 5 seeds each.
 Each run has a best and a final checkpoint plus 9 periodic checkpoints:
@@ -144,7 +145,3 @@ Each run has a best and a final checkpoint plus 9 periodic checkpoints:
 | `results/pass5/` | preflight evaluations of the structured arm on its own addition and subtraction test sets (`data/pass5/structured_*_test.jsonl`) |
 | `results/pass5_checkpoint_comparison/` | best and final checkpoints of the pass 4 (2-digit and 4-digit) and pass 5 arms, evaluated with the batched evaluator |
 | `results/pass5_interp/` | `analysis/interp_v3.py` applied to one checkpoint |
-
-The pass 5 training launch commands are not included in this repository. The
-training logs in `logs/pass5/`, including the launcher's log `_launch9.log`, and
-the training arguments recorded in every checkpoint document each run.
