@@ -1,0 +1,28 @@
+{
+  "output": "data/pass4/add4k_mul100.jsonl",
+  "output_sha256": "ee1b1c4e89083134399323db27c4574cf42e04ee296fef00112fd4fc7c613c82",
+  "total_rows": 4100,
+  "shuffle": true,
+  "seed": 6001,
+  "repeat_if_needed": false,
+  "op_counts": {
+    "ADD": 4000,
+    "MUL": 100
+  },
+  "sources": [
+    {
+      "path": "data/add2_disjoint/add_train.jsonl",
+      "sha256": "5455a89685c00fa4938dab451d6657430b2cd652eb728f2374cf016a50dc86d2",
+      "available_rows": 8000,
+      "taken_rows": 4000,
+      "take_arg": "4000"
+    },
+    {
+      "path": "data/pass3/mul100_clean.jsonl",
+      "sha256": "0d4dfe8c7a7c090608777f3a9e631544f36c25148fa9558d312cb8bb8a63e383",
+      "available_rows": 100,
+      "taken_rows": 100,
+      "take_arg": "all"
+    }
+  ]
+}

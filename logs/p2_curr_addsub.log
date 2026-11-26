@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File [35m"<frozen runpy>"[0m, line [35m198[0m, in [35m_run_module_as_main[0m
+  File [35m"<frozen runpy>"[0m, line [35m88[0m, in [35m_run_code[0m
+  File [35m"analysis/train_curriculum_v1.py"[0m, line [35m110[0m, in [35m<module>[0m
+    [31mmain[0m[1;31m()[0m
+    [31m~~~~[0m[1;31m^^[0m
+  File [35m"analysis/train_curriculum_v1.py"[0m, line [35m96[0m, in [35mmain[0m
+    last = evaluate_loss(model=model, loader=va, device=dev, vocab_size=tok.vocab_size)
+  File [35m"lib/python3.14/site-packages/torch/utils/_contextlib.py"[0m, line [35m124[0m, in [35mdecorate_context[0m
+    return func(*args, **kwargs)
+[1;35mTypeError[0m: [35mevaluate_loss() got an unexpected keyword argument 'loader'[0m
+initialised from runs/p2_stage1_addsub_only/final.pt (step 20000, val 1.784941711102661e-08)
+Train examples: 100000  Val examples: 10000  Params: 405,504
+step=00001 train_loss=13.5916

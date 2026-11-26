@@ -1,0 +1,53 @@
+Using device: cuda
+Train examples: 11000
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9186
+step=01000 train_loss=1.0172
+step=01000 val_loss=1.6169
+Saved checkpoint to runs/p1s4_S10k_N1000/best.pt
+New best validation loss: 1.6169 at step 1000
+step=02000 train_loss=0.2210
+step=02000 val_loss=1.5472
+Saved checkpoint to runs/p1s4_S10k_N1000/best.pt
+New best validation loss: 1.5472 at step 2000
+step=03000 train_loss=0.2064
+step=03000 val_loss=1.6170
+step=04000 train_loss=0.1808
+step=04000 val_loss=1.9932
+step=05000 train_loss=0.1036
+step=05000 val_loss=3.6778
+step=06000 train_loss=0.0211
+step=06000 val_loss=5.0438
+step=07000 train_loss=0.0093
+step=07000 val_loss=5.5197
+step=08000 train_loss=0.0068
+step=08000 val_loss=5.9912
+step=09000 train_loss=0.0059
+step=09000 val_loss=6.1662
+step=10000 train_loss=0.0047
+step=10000 val_loss=6.2662
+step=11000 train_loss=0.0000
+step=11000 val_loss=6.4833
+step=12000 train_loss=0.0000
+step=12000 val_loss=6.5827
+step=13000 train_loss=0.0000
+step=13000 val_loss=6.6746
+step=14000 train_loss=0.0000
+step=14000 val_loss=6.7717
+step=15000 train_loss=0.0000
+step=15000 val_loss=6.8787
+step=16000 train_loss=0.0000
+step=16000 val_loss=6.9965
+step=17000 train_loss=0.0000
+step=17000 val_loss=7.1274
+step=18000 train_loss=0.0000
+step=18000 val_loss=7.2725
+step=19000 train_loss=0.0000
+step=19000 val_loss=7.4270
+step=20000 train_loss=0.0000
+step=20000 val_loss=7.5924
+final_val_loss=7.5924
+Saved checkpoint to runs/p1s4_S10k_N1000/final.pt
+Best validation loss: 1.5472 at step 2000

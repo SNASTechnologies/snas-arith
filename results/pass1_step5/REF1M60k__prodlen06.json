@@ -1,0 +1,175 @@
+{
+  "checkpoint": "runs/p1s3_mulonly_uniq1000000_60k/best.pt",
+  "checkpoint_step": 55000,
+  "checkpoint_val_loss": 0.53549375385046,
+  "checkpoint_best_val_loss": 0.53549375385046,
+  "data_path": "data/probe_v1/prodlen06.jsonl",
+  "evaluated_examples": 520,
+  "max_new_tokens": 16,
+  "model_config": {
+    "vocab_size": 18,
+    "max_seq_len": 32,
+    "n_layers": 2,
+    "d_model": 128,
+    "n_heads": 4,
+    "d_mlp": 512,
+    "dropout": 0.0
+  },
+  "training_args": {
+    "train_path": "data/mul4_pool/mul_train.jsonl",
+    "val_path": "data/mul4_pool/mul_val.jsonl",
+    "output_dir": "runs/p1s3_mulonly_uniq1000000_60k",
+    "seed": 123,
+    "batch_size": 256,
+    "max_steps": 60000,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "n_layers": 2,
+    "d_model": 128,
+    "n_heads": 4,
+    "d_mlp": 512,
+    "max_seq_len": 32,
+    "dropout": 0.0,
+    "log_every": 1000,
+    "eval_every": 1000,
+    "num_workers": 0
+  },
+  "metrics": {
+    "exact_correct": 10,
+    "exact_accuracy": 0.019230769230769232,
+    "eos_count": 520,
+    "eos_rate": 1.0,
+    "digit_only_count": 520,
+    "digit_only_rate": 1.0,
+    "correct_length_count": 520,
+    "correct_length_rate": 1.0,
+    "numeric_parse_count": 520,
+    "numeric_parse_rate": 1.0,
+    "total_correct_digits": 3037,
+    "total_expected_digits": 4160,
+    "digit_accuracy": 0.7300480769230769,
+    "mean_token_errors_per_answer": 2.1596153846153845,
+    "median_token_errors_per_answer": 2.0,
+    "mean_normalized_token_error": 0.26995192307692306,
+    "mean_absolute_numeric_error": 4530.0,
+    "median_absolute_numeric_error": 3200.0,
+    "mean_log10_one_plus_absolute_error": 3.3882990754063833
+  },
+  "position_metrics": [
+    {
+      "position": 0,
+      "correct": 520,
+      "total": 520,
+      "accuracy": 1.0
+    },
+    {
+      "position": 1,
+      "correct": 520,
+      "total": 520,
+      "accuracy": 1.0
+    },
+    {
+      "position": 2,
+      "correct": 105,
+      "total": 520,
+      "accuracy": 0.20192307692307693
+    },
+    {
+      "position": 3,
+      "correct": 53,
+      "total": 520,
+      "accuracy": 0.10192307692307692
+    },
+    {
+      "position": 4,
+      "correct": 308,
+      "total": 520,
+      "accuracy": 0.5923076923076923
+    },
+    {
+      "position": 5,
+      "correct": 493,
+      "total": 520,
+      "accuracy": 0.948076923076923
+    },
+    {
+      "position": 6,
+      "correct": 518,
+      "total": 520,
+      "accuracy": 0.9961538461538462
+    },
+    {
+      "position": 7,
+      "correct": 520,
+      "total": 520,
+      "accuracy": 1.0
+    }
+  ],
+  "prefix_metrics": [
+    {
+      "prefix_length": 1,
+      "correct": 520,
+      "total": 520,
+      "accuracy": 1.0
+    },
+    {
+      "prefix_length": 2,
+      "correct": 520,
+      "total": 520,
+      "accuracy": 1.0
+    },
+    {
+      "prefix_length": 3,
+      "correct": 105,
+      "total": 520,
+      "accuracy": 0.20192307692307693
+    },
+    {
+      "prefix_length": 4,
+      "correct": 10,
+      "total": 520,
+      "accuracy": 0.019230769230769232
+    },
+    {
+      "prefix_length": 5,
+      "correct": 10,
+      "total": 520,
+      "accuracy": 0.019230769230769232
+    },
+    {
+      "prefix_length": 6,
+      "correct": 10,
+      "total": 520,
+      "accuracy": 0.019230769230769232
+    },
+    {
+      "prefix_length": 7,
+      "correct": 10,
+      "total": 520,
+      "accuracy": 0.019230769230769232
+    },
+    {
+      "prefix_length": 8,
+      "correct": 10,
+      "total": 520,
+      "accuracy": 0.019230769230769232
+    }
+  ],
+  "operation_metrics": {
+    "MUL": {
+      "examples": 520,
+      "exact_correct": 10,
+      "eos_count": 520,
+      "digit_correct": 3037,
+      "digit_total": 4160,
+      "digit_only_count": 520,
+      "correct_length_count": 520,
+      "exact_accuracy": 0.019230769230769232,
+      "eos_rate": 1.0,
+      "digit_only_rate": 1.0,
+      "correct_length_rate": 1.0,
+      "digit_accuracy": 0.7300480769230769
+    }
+  }
+}

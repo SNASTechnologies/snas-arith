@@ -1,0 +1,36 @@
+Using device: cuda
+
+Checkpoint:      runs/mul2_only1000_10k/final.pt
+Checkpoint step: 10000
+Checkpoint val:  3.805986523628235
+Evaluating 1000 examples from data/add2_disjoint/add_test.jsonl
+
+Final results
+Exact accuracy:       0/1000 = 0.0000%
+Digit accuracy:       307/3000 = 10.2333%
+EOS rate:             1000/1000 = 100.0000%
+Digit-only rate:      1000/1000 = 100.0000%
+Correct-length rate:  0/1000 = 0.0000%
+Numeric parse rate:   1000/1000 = 100.0000%
+Mean token errors:    3.6930
+Median token errors:  4.0000
+Mean normalized error: 0.9233
+Mean absolute numeric error:   2352.34
+Median absolute numeric error: 1632.00
+Mean log10(1 + abs error):     3.0480
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 34/1000 = 3.4000%
+  reversed position 1 (10^1 place): 102/1000 = 10.2000%
+  reversed position 2 (10^2 place): 171/1000 = 17.1000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 34/1000 = 3.4000%
+  First 2 digit(s): 1/1000 = 0.1000%
+  First 3 digit(s): 0/1000 = 0.0000%
+
+Results by operation
+  ADD: exact=0.0000%, digits=10.2333%, EOS=100.0000%, n=1000
+
+Saved results to results/pass2_width2/mul2_only1000_10k_final_addtest.json

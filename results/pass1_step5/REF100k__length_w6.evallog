@@ -1,0 +1,54 @@
+Using device: cuda
+
+Checkpoint:      runs/p1s3_mulonly_uniq100000_20k/best.pt
+Checkpoint step: 20000
+Checkpoint val:  0.5076383739709854
+Evaluating 1500 examples from data/probe_v1/length_w6.jsonl
+
+Final results
+Exact accuracy:       0/1500 = 0.0000%
+Digit accuracy:       629/18000 = 3.4944%
+EOS rate:             1500/1500 = 100.0000%
+Digit-only rate:      1500/1500 = 100.0000%
+Correct-length rate:  0/1500 = 0.0000%
+Numeric parse rate:   1500/1500 = 100.0000%
+Mean token errors:    11.5807
+Median token errors:  12.0000
+Mean normalized error: 0.9651
+Mean absolute numeric error:   249730526815.37
+Median absolute numeric error: 183201755316.50
+Mean log10(1 + abs error):     11.1255
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 179/1500 = 11.9333%
+  reversed position 1 (10^1 place): 171/1500 = 11.4000%
+  reversed position 2 (10^2 place): 133/1500 = 8.8667%
+  reversed position 3 (10^3 place): 146/1500 = 9.7333%
+  reversed position 4 (10^4 place): 0/1500 = 0.0000%
+  reversed position 5 (10^5 place): 0/1500 = 0.0000%
+  reversed position 6 (10^6 place): 0/1500 = 0.0000%
+  reversed position 7 (10^7 place): 0/1500 = 0.0000%
+  reversed position 8 (10^8 place): 0/1500 = 0.0000%
+  reversed position 9 (10^9 place): 0/1500 = 0.0000%
+  reversed position 10 (10^10 place): 0/1500 = 0.0000%
+  reversed position 11 (10^11 place): 0/1500 = 0.0000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 179/1500 = 11.9333%
+  First 2 digit(s): 21/1500 = 1.4000%
+  First 3 digit(s): 4/1500 = 0.2667%
+  First 4 digit(s): 0/1500 = 0.0000%
+  First 5 digit(s): 0/1500 = 0.0000%
+  First 6 digit(s): 0/1500 = 0.0000%
+  First 7 digit(s): 0/1500 = 0.0000%
+  First 8 digit(s): 0/1500 = 0.0000%
+  First 9 digit(s): 0/1500 = 0.0000%
+  First 10 digit(s): 0/1500 = 0.0000%
+  First 11 digit(s): 0/1500 = 0.0000%
+  First 12 digit(s): 0/1500 = 0.0000%
+
+Results by operation
+  MUL: exact=0.0000%, digits=3.4944%, EOS=100.0000%, n=1500
+
+Saved results to results/pass1_step5/REF100k__length_w6.json

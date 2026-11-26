@@ -1,0 +1,29 @@
+{
+  "output": "data/pass3/addsub_plus_mul100_clean.jsonl",
+  "output_sha256": "9d703d362de410592a71c8883cb649723a20c561805262e1738a778aec8b5c37",
+  "total_rows": 12100,
+  "shuffle": true,
+  "seed": 5002,
+  "repeat_if_needed": false,
+  "op_counts": {
+    "SUB": 4000,
+    "MUL": 100,
+    "ADD": 8000
+  },
+  "sources": [
+    {
+      "path": "data/addsub2_disjoint/addsub_train.jsonl",
+      "sha256": "f8f4783d93245f5ff23fd33e64cfe729722a8f942ee2c4b3dde348f2bb7f0adf",
+      "available_rows": 12000,
+      "taken_rows": 12000,
+      "take_arg": "all"
+    },
+    {
+      "path": "data/pass3/mul100_clean.jsonl",
+      "sha256": "0d4dfe8c7a7c090608777f3a9e631544f36c25148fa9558d312cb8bb8a63e383",
+      "available_rows": 100,
+      "taken_rows": 100,
+      "take_arg": "all"
+    }
+  ]
+}

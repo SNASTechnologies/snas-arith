@@ -1,0 +1,54 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_small_20k/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.239264631271363
+Evaluating 1500 examples from data/probe_v1/length_w6.jsonl
+
+Final results
+Exact accuracy:       0/1500 = 0.0000%
+Digit accuracy:       627/18000 = 3.4833%
+EOS rate:             1500/1500 = 100.0000%
+Digit-only rate:      1500/1500 = 100.0000%
+Correct-length rate:  0/1500 = 0.0000%
+Numeric parse rate:   1500/1500 = 100.0000%
+Mean token errors:    11.5820
+Median token errors:  12.0000
+Mean normalized error: 0.9652
+Mean absolute numeric error:   249730526893.23
+Median absolute numeric error: 183201755446.00
+Mean log10(1 + abs error):     11.1255
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 192/1500 = 12.8000%
+  reversed position 1 (10^1 place): 141/1500 = 9.4000%
+  reversed position 2 (10^2 place): 141/1500 = 9.4000%
+  reversed position 3 (10^3 place): 153/1500 = 10.2000%
+  reversed position 4 (10^4 place): 0/1500 = 0.0000%
+  reversed position 5 (10^5 place): 0/1500 = 0.0000%
+  reversed position 6 (10^6 place): 0/1500 = 0.0000%
+  reversed position 7 (10^7 place): 0/1500 = 0.0000%
+  reversed position 8 (10^8 place): 0/1500 = 0.0000%
+  reversed position 9 (10^9 place): 0/1500 = 0.0000%
+  reversed position 10 (10^10 place): 0/1500 = 0.0000%
+  reversed position 11 (10^11 place): 0/1500 = 0.0000%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 192/1500 = 12.8000%
+  First 2 digit(s): 22/1500 = 1.4667%
+  First 3 digit(s): 3/1500 = 0.2000%
+  First 4 digit(s): 0/1500 = 0.0000%
+  First 5 digit(s): 0/1500 = 0.0000%
+  First 6 digit(s): 0/1500 = 0.0000%
+  First 7 digit(s): 0/1500 = 0.0000%
+  First 8 digit(s): 0/1500 = 0.0000%
+  First 9 digit(s): 0/1500 = 0.0000%
+  First 10 digit(s): 0/1500 = 0.0000%
+  First 11 digit(s): 0/1500 = 0.0000%
+  First 12 digit(s): 0/1500 = 0.0000%
+
+Results by operation
+  MUL: exact=0.0000%, digits=3.4833%, EOS=100.0000%, n=1500
+
+Saved results to results/pass1_step5/ARM_A__length_w6.json

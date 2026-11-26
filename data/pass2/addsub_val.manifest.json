@@ -1,0 +1,28 @@
+{
+  "output": "data/pass2/addsub_val.jsonl",
+  "output_sha256": "24896c5f0d96ce249a35750aacfa836ef041460871fb59008b3cf288983eaba7",
+  "total_rows": 4000,
+  "shuffle": true,
+  "seed": 3001,
+  "repeat_if_needed": false,
+  "op_counts": {
+    "ADD": 2000,
+    "SUB": 2000
+  },
+  "sources": [
+    {
+      "path": "data/add4_sampled/add_val.jsonl",
+      "sha256": "c59ec27bc2f1b7e05a656ffc47ddd220f82bc5429860aeb1458858ab269a9af7",
+      "available_rows": 10000,
+      "taken_rows": 2000,
+      "take_arg": "2000"
+    },
+    {
+      "path": "data/sub4_sampled/sub_val.jsonl",
+      "sha256": "58937b7c8c8fe906da8fd972f6e44cd5b056d21c9c15a9854cfc237559a86506",
+      "available_rows": 10000,
+      "taken_rows": 2000,
+      "take_arg": "2000"
+    }
+  ]
+}

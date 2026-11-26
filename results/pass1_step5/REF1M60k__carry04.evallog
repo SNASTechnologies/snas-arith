@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/p1s3_mulonly_uniq1000000_60k/best.pt
+Checkpoint step: 55000
+Checkpoint val:  0.53549375385046
+Evaluating 683 examples from data/probe_v1/carry04.jsonl
+
+Final results
+Exact accuracy:       23/683 = 3.3675%
+Digit accuracy:       4090/5464 = 74.8536%
+EOS rate:             683/683 = 100.0000%
+Digit-only rate:      683/683 = 100.0000%
+Correct-length rate:  683/683 = 100.0000%
+Numeric parse rate:   683/683 = 100.0000%
+Mean token errors:    2.0117
+Median token errors:  2.0000
+Mean normalized error: 0.2515
+Mean absolute numeric error:   6189.17
+Median absolute numeric error: 3200.00
+Mean log10(1 + abs error):     3.3679
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 683/683 = 100.0000%
+  reversed position 1 (10^1 place): 683/683 = 100.0000%
+  reversed position 2 (10^2 place): 247/683 = 36.1640%
+  reversed position 3 (10^3 place): 76/683 = 11.1274%
+  reversed position 4 (10^4 place): 403/683 = 59.0044%
+  reversed position 5 (10^5 place): 638/683 = 93.4114%
+  reversed position 6 (10^6 place): 678/683 = 99.2679%
+  reversed position 7 (10^7 place): 682/683 = 99.8536%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 683/683 = 100.0000%
+  First 2 digit(s): 683/683 = 100.0000%
+  First 3 digit(s): 247/683 = 36.1640%
+  First 4 digit(s): 29/683 = 4.2460%
+  First 5 digit(s): 23/683 = 3.3675%
+  First 6 digit(s): 23/683 = 3.3675%
+  First 7 digit(s): 23/683 = 3.3675%
+  First 8 digit(s): 23/683 = 3.3675%
+
+Results by operation
+  MUL: exact=3.3675%, digits=74.8536%, EOS=100.0000%, n=683
+
+Saved results to results/pass1_step5/REF1M60k__carry04.json

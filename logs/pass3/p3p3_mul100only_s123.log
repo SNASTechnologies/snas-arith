@@ -1,0 +1,33 @@
+Using device: cuda
+Train examples: 100
+Val examples:   1001
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9028
+step=00250 val_loss=3.1744
+Saved checkpoint to runs/p3p3_mul100only_s123/best.pt
+New best validation loss: 3.1744 at step 250
+step=00500 val_loss=3.7442
+step=00750 val_loss=4.0494
+step=01000 val_loss=4.2668
+step=01250 val_loss=4.4380
+step=01500 val_loss=4.5817
+step=01750 val_loss=4.7066
+step=02000 val_loss=4.8176
+step=02250 val_loss=4.9186
+step=02500 train_loss=0.0509
+step=02500 val_loss=5.0119
+step=02750 val_loss=5.0991
+step=03000 val_loss=5.1813
+step=03250 val_loss=5.2597
+step=03500 val_loss=5.3348
+step=03750 val_loss=5.4068
+step=04000 val_loss=5.4770
+step=04250 val_loss=5.5450
+step=04500 val_loss=5.6113
+step=04750 val_loss=5.6766
+step=05000 train_loss=0.0000
+step=05000 val_loss=5.7404
+final_val_loss=5.7404
+Saved checkpoint to runs/p3p3_mul100only_s123/final.pt
+Best validation loss: 3.1744 at step 250

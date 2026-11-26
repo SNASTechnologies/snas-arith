@@ -1,0 +1,16 @@
+Wrote train: 400 examples to repro_check/data/mul_train.jsonl
+Wrote val:   100 examples to repro_check/data/mul_val.jsonl
+Wrote test:  100 examples to repro_check/data/mul_test.jsonl
+Wrote manifest to repro_check/data/mul_manifest.json
+Operation counts: {'MUL': 600}
+
+First train example:
+MUL 35 61 = 8480<EOS>
+Wrote train: 400 examples to repro_check/data_again/mul_train.jsonl
+Wrote val:   100 examples to repro_check/data_again/mul_val.jsonl
+Wrote test:  100 examples to repro_check/data_again/mul_test.jsonl
+Wrote manifest to repro_check/data_again/mul_manifest.json
+Operation counts: {'MUL': 600}
+
+First train example:
+MUL 35 61 = 8480<EOS>

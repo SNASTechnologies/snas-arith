@@ -1,0 +1,8 @@
+runs/p2_curr_from_addsub_mul100k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/curr_from_addsub_mul100k.json
+runs/p2_curr_from_addsub_s456/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/curr_from_addsub_s456.json
+runs/p2_curr_from_addsub_s789/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/curr_from_addsub_s789.json
+runs/p2_curr_from_armA_mul100k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/curr_from_armA_mul100k.json
+runs/p2_scratch_mul100k_s101/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/scratch_mul100k_s101.json
+runs/p2_scratch_mul100k_s456/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/scratch_mul100k_s456.json
+runs/p2_scratch_mul100k_s789/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/scratch_mul100k_s789.json
+runs/p2_equivcheck_scratch_s123/best.pt	data/mul4_pool/mul_test.jsonl	results/pass2_curriculum/equivcheck_scratch_s123.json

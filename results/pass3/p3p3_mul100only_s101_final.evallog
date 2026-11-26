@@ -1,0 +1,38 @@
+Using device: cuda
+
+Checkpoint:      runs/p3p3_mul100only_s101/final.pt
+Checkpoint step: 5000
+Checkpoint val:  5.813599944114685
+Evaluating 1003 examples from data/mul2_clean/mul_test.jsonl
+
+Final results
+Exact accuracy:       2/1003 = 0.1994%
+Digit accuracy:       1373/4012 = 34.2223%
+EOS rate:             1003/1003 = 100.0000%
+Digit-only rate:      1003/1003 = 100.0000%
+Correct-length rate:  1003/1003 = 100.0000%
+Numeric parse rate:   1003/1003 = 100.0000%
+Mean token errors:    2.6311
+Median token errors:  3.0000
+Mean normalized error: 0.6578
+Mean absolute numeric error:   954.72
+Median absolute numeric error: 510.00
+Mean log10(1 + abs error):     2.6334
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 592/1003 = 59.0229%
+  reversed position 1 (10^1 place): 115/1003 = 11.4656%
+  reversed position 2 (10^2 place): 144/1003 = 14.3569%
+  reversed position 3 (10^3 place): 522/1003 = 52.0439%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 592/1003 = 59.0229%
+  First 2 digit(s): 75/1003 = 7.4776%
+  First 3 digit(s): 4/1003 = 0.3988%
+  First 4 digit(s): 2/1003 = 0.1994%
+
+Results by operation
+  MUL: exact=0.1994%, digits=34.2223%, EOS=100.0000%, n=1003
+
+Saved results to results/pass3/p3p3_mul100only_s101_final.json

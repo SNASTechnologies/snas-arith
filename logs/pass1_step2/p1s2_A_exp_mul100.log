@@ -1,0 +1,71 @@
+Using device: cuda
+Train examples: 110000
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9131
+step=00500 train_loss=1.5881
+step=01000 train_loss=0.9394
+step=01000 val_loss=3.1251
+Saved checkpoint to runs/p1s2_A_exp_mul100/best.pt
+New best validation loss: 3.1251 at step 1000
+step=01500 train_loss=0.2386
+step=02000 train_loss=0.0175
+step=02000 val_loss=5.4756
+step=02500 train_loss=0.0090
+step=03000 train_loss=0.0041
+step=03000 val_loss=6.5026
+step=03500 train_loss=0.0001
+step=04000 train_loss=0.0001
+step=04000 val_loss=6.7435
+step=04500 train_loss=0.0000
+step=05000 train_loss=0.0000
+step=05000 val_loss=6.9417
+step=05500 train_loss=0.0000
+step=06000 train_loss=0.0000
+step=06000 val_loss=7.1384
+step=06500 train_loss=0.0000
+step=07000 train_loss=0.0000
+step=07000 val_loss=7.3392
+step=07500 train_loss=0.0000
+step=08000 train_loss=0.0000
+step=08000 val_loss=7.5476
+step=08500 train_loss=0.0000
+step=09000 train_loss=0.0000
+step=09000 val_loss=7.7601
+step=09500 train_loss=0.0000
+step=10000 train_loss=0.0000
+step=10000 val_loss=7.9759
+step=10500 train_loss=0.0000
+step=11000 train_loss=0.0000
+step=11000 val_loss=8.1978
+step=11500 train_loss=0.0000
+step=12000 train_loss=0.0000
+step=12000 val_loss=8.4196
+step=12500 train_loss=0.0000
+step=13000 train_loss=0.0000
+step=13000 val_loss=8.6394
+step=13500 train_loss=0.0000
+step=14000 train_loss=0.0000
+step=14000 val_loss=8.8584
+step=14500 train_loss=0.0000
+step=15000 train_loss=0.0000
+step=15000 val_loss=9.0670
+step=15500 train_loss=0.0000
+step=16000 train_loss=0.0000
+step=16000 val_loss=9.2457
+step=16500 train_loss=0.0000
+step=17000 train_loss=0.0000
+step=17000 val_loss=9.3935
+step=17500 train_loss=0.0000
+step=18000 train_loss=0.0000
+step=18000 val_loss=9.5010
+step=18500 train_loss=0.0000
+step=19000 train_loss=0.0000
+step=19000 val_loss=9.5264
+step=19500 train_loss=0.1644
+step=20000 train_loss=0.0093
+step=20000 val_loss=7.6724
+final_val_loss=7.6724
+Saved checkpoint to runs/p1s2_A_exp_mul100/final.pt
+Best validation loss: 3.1251 at step 1000

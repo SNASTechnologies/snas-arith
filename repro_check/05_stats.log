@@ -1,0 +1,21 @@
+  ok  test_ci_excludes_zero_iff_p_below_alpha
+  ok  test_holm_empty
+  ok  test_holm_is_monotone_and_capped
+  ok  test_holm_ordering_and_rejection
+  ok  test_holm_single_hypothesis_is_unadjusted
+  ok  test_large_df_approaches_normal
+  ok  test_mean_ci_matches_manual
+  ok  test_mean_ci_single_observation
+  ok  test_paired_t_known_case
+  ok  test_paired_t_zero_effect
+  ok  test_paired_t_zero_variance_against_popmean
+  ok  test_paired_t_zero_variance_constant_offset
+  ok  test_paired_t_zero_variance_zero_effect
+  ok  test_protocol_df14
+  ok  test_significance_agrees_with_ci_in_degenerate_case
+  ok  test_t_cdf_median_and_tails
+  ok  test_t_cdf_ppf_roundtrip
+  ok  test_t_ppf_reference_values
+  ok  test_t_ppf_symmetry
+
+19 passed

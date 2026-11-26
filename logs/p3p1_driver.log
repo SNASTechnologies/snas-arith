@@ -1,0 +1,6 @@
+P1 LONG RUNS COMPLETE
+grep: logs/p3p1_driver.log: input file is also the output
+Best validation loss: 0.7524 at step 32000
+Best validation loss: 0.8058 at step 48000
+Best validation loss: 0.7640 at step 38000
+Best validation loss: 0.4677 at step 154000

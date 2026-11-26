@@ -1,0 +1,23 @@
+{
+  "op": "ADD",
+  "digit_width": 4,
+  "train_examples": 500000,
+  "val_examples": 10000,
+  "test_examples": 10000,
+  "seed": 1001,
+  "reversed_digits": true,
+  "files": {
+    "train": {
+      "path": "data/add4_sampled/add_train.jsonl",
+      "sha256": "a49122ed7a5cfff860db5b8a0bdf14bcc755289943429b7a34fac1a477927930"
+    },
+    "val": {
+      "path": "data/add4_sampled/add_val.jsonl",
+      "sha256": "c59ec27bc2f1b7e05a656ffc47ddd220f82bc5429860aeb1458858ab269a9af7"
+    },
+    "test": {
+      "path": "data/add4_sampled/add_test.jsonl",
+      "sha256": "f26683e6ed888747c043dfb69444d4e8272146a28cab554291b3c93478880b2b"
+    }
+  }
+}

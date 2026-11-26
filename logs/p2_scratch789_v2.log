@@ -1,0 +1,46 @@
+initialised from random
+Train examples: 100000  Val examples: 10000  Params: 405,504
+step=00001 train_loss=2.8553
+step=01000 val_loss=1.3662
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=02000 val_loss=1.2088
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=03000 val_loss=1.0563
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=04000 val_loss=0.9950
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=05000 train_loss=1.1847
+step=05000 val_loss=0.9736
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=06000 val_loss=0.9559
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=07000 val_loss=0.9218
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=08000 val_loss=0.9119
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=09000 val_loss=0.8959
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=10000 train_loss=0.9201
+step=10000 val_loss=0.8955
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=11000 val_loss=0.8811
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=12000 val_loss=0.8825
+step=13000 val_loss=0.8706
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=14000 val_loss=0.8585
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=15000 train_loss=0.8656
+step=15000 val_loss=0.8387
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=16000 val_loss=0.8327
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=17000 val_loss=0.8324
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=18000 val_loss=0.8010
+Saved checkpoint to runs/p2_scratch_mul100k_s789/best.pt
+step=19000 val_loss=0.8042
+step=20000 train_loss=0.8107
+step=20000 val_loss=0.8069
+Saved checkpoint to runs/p2_scratch_mul100k_s789/final.pt
+final_val_loss=0.8068674311041832  Best validation loss: 0.8010 at step 18000

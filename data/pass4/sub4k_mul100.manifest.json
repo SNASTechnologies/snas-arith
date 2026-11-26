@@ -1,0 +1,28 @@
+{
+  "output": "data/pass4/sub4k_mul100.jsonl",
+  "output_sha256": "4e0f28aba19eb8f16f5661168652313e93c7ce04fb9c88bac242c62bd2f8e8ba",
+  "total_rows": 4100,
+  "shuffle": true,
+  "seed": 6001,
+  "repeat_if_needed": false,
+  "op_counts": {
+    "SUB": 4000,
+    "MUL": 100
+  },
+  "sources": [
+    {
+      "path": "data/sub2_disjoint/sub_train.jsonl",
+      "sha256": "94539b6ceeb5e8e26085449dec687ce4c33d70d5121f24162a0e2c055c2083ee",
+      "available_rows": 4000,
+      "taken_rows": 4000,
+      "take_arg": "4000"
+    },
+    {
+      "path": "data/pass3/mul100_clean.jsonl",
+      "sha256": "0d4dfe8c7a7c090608777f3a9e631544f36c25148fa9558d312cb8bb8a63e383",
+      "available_rows": 100,
+      "taken_rows": 100,
+      "take_arg": "all"
+    }
+  ]
+}

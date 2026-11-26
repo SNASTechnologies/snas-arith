@@ -1,0 +1,39 @@
+Using device: cuda
+Train examples: 12100
+Val examples:   1001
+Vocab size:     18
+Parameters:     3,176,960
+step=00001 train_loss=2.9692
+step=00250 val_loss=1.8492
+Saved checkpoint to runs/p3p7_addsub_mul100_L4d256_s789/best.pt
+New best validation loss: 1.8492 at step 250
+step=00500 val_loss=1.6826
+Saved checkpoint to runs/p3p7_addsub_mul100_L4d256_s789/best.pt
+New best validation loss: 1.6826 at step 500
+step=00750 val_loss=1.6532
+Saved checkpoint to runs/p3p7_addsub_mul100_L4d256_s789/best.pt
+New best validation loss: 1.6532 at step 750
+step=01000 val_loss=1.6307
+Saved checkpoint to runs/p3p7_addsub_mul100_L4d256_s789/best.pt
+New best validation loss: 1.6307 at step 1000
+step=01250 val_loss=1.8118
+step=01500 val_loss=1.8525
+step=01750 val_loss=2.0009
+step=02000 val_loss=2.6181
+step=02250 val_loss=2.7400
+step=02500 train_loss=0.1148
+step=02500 val_loss=2.7183
+step=02750 val_loss=2.9617
+step=03000 val_loss=2.8765
+step=03250 val_loss=3.0099
+step=03500 val_loss=3.1921
+step=03750 val_loss=3.1383
+step=04000 val_loss=3.2200
+step=04250 val_loss=3.4785
+step=04500 val_loss=3.5656
+step=04750 val_loss=3.6261
+step=05000 train_loss=0.0034
+step=05000 val_loss=3.6759
+final_val_loss=3.6759
+Saved checkpoint to runs/p3p7_addsub_mul100_L4d256_s789/final.pt
+Best validation loss: 1.6307 at step 1000

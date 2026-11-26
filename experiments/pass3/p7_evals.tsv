@@ -1,0 +1,6 @@
+runs/p3p7_addsub_mul100_L4d256_s123/final.pt	data/mul2_clean/mul_test.jsonl	results/pass3/p3p7_addsub_mul100_L4d256_s123_final.json
+runs/p3p7_addsub_mul100_L4d256_s456/final.pt	data/mul2_clean/mul_test.jsonl	results/pass3/p3p7_addsub_mul100_L4d256_s456_final.json
+runs/p3p7_addsub_mul100_L4d256_s789/final.pt	data/mul2_clean/mul_test.jsonl	results/pass3/p3p7_addsub_mul100_L4d256_s789_final.json
+runs/p3p7_mul100only_L4d256_s123/final.pt	data/mul2_clean/mul_test.jsonl	results/pass3/p3p7_mul100only_L4d256_s123_final.json
+runs/p3p7_mul100only_L4d256_s456/final.pt	data/mul2_clean/mul_test.jsonl	results/pass3/p3p7_mul100only_L4d256_s456_final.json
+runs/p3p7_mul100only_L4d256_s789/final.pt	data/mul2_clean/mul_test.jsonl	results/pass3/p3p7_mul100only_L4d256_s789_final.json

@@ -1,0 +1,23 @@
+{
+  "op": "MUL",
+  "digit_width": 4,
+  "train_examples": 1000,
+  "val_examples": 10000,
+  "test_examples": 10000,
+  "seed": 1003,
+  "reversed_digits": true,
+  "files": {
+    "train": {
+      "path": "data/mul4_fixed1000/mul_train.jsonl",
+      "sha256": "bd5ef78eea7c591307c4d53bc215583c55805a3dbf4f51e7b5bee506f175e4ee"
+    },
+    "val": {
+      "path": "data/mul4_fixed1000/mul_val.jsonl",
+      "sha256": "12c9640ebbc903300f934740e0ab3dcd1ac925c96134faedeeef22120e50cdbb"
+    },
+    "test": {
+      "path": "data/mul4_fixed1000/mul_test.jsonl",
+      "sha256": "6388b5be50e5afdb76992051393dd40e7705a3e02ab2bf55f6d4c4cf79b4de1b"
+    }
+  }
+}

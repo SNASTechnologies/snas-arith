@@ -1,0 +1,29 @@
+Using device: cuda
+Train examples: 1000
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.9017
+step=00200 train_loss=1.7649
+step=00200 val_loss=1.6268
+Saved checkpoint to runs/p1s1_mulonly_exposurematched_seed456/best.pt
+New best validation loss: 1.6268 at step 200
+step=00400 train_loss=1.2230
+step=00400 val_loss=2.0975
+step=00600 train_loss=0.5749
+step=00600 val_loss=2.7472
+step=00800 train_loss=0.1288
+step=00800 val_loss=3.4198
+step=01000 train_loss=0.0392
+step=01000 val_loss=3.9227
+step=01200 train_loss=0.0242
+step=01200 val_loss=4.2807
+step=01400 train_loss=0.0170
+step=01400 val_loss=4.5964
+step=01600 train_loss=0.0129
+step=01600 val_loss=4.8970
+step=01800 train_loss=0.0104
+step=01800 val_loss=5.1408
+final_val_loss=5.1827
+Saved checkpoint to runs/p1s1_mulonly_exposurematched_seed456/final.pt
+Best validation loss: 1.6268 at step 200

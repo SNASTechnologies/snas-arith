@@ -1,0 +1,4 @@
+verify against repro_check/eval_src.json
+  compared 11 metrics + 4 positions + 4 prefixes
+  NOT emitted by this module (numeric-error family, unreliable for wrong-length predictions -- see arithmetic_digits_to_int): numeric_parse_count, numeric_parse_rate, mean_token_errors_per_answer, median_token_errors_per_answer, mean_normalized_token_error, mean_absolute_numeric_error, median_absolute_numeric_error, mean_log10_one_plus_absolute_error
+  IDENTICAL to src/eval.py

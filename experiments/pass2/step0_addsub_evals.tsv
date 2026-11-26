@@ -1,0 +1,17 @@
+runs/paper4_exposure_modelA_small_20k/final.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/A123_final_addtest.json
+runs/paper4_exposure_modelA_small_20k/final.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/A123_final_subtest.json
+runs/paper4_exposure_modelA_seed456/final.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/A456_final_addtest.json
+runs/paper4_exposure_modelA_seed456/final.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/A456_final_subtest.json
+runs/paper4_exposure_modelA_seed789/final.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/A789_final_addtest.json
+runs/paper4_exposure_modelA_seed789/final.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/A789_final_subtest.json
+runs/paper4_exposure_modelB_small_20k/final.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/B123_final_addtest.json
+runs/paper4_exposure_modelB_small_20k/final.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/B123_final_subtest.json
+runs/paper4_exposure_modelB_seed456/final.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/B456_final_addtest.json
+runs/paper4_exposure_modelB_seed456/final.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/B456_final_subtest.json
+runs/paper4_exposure_modelB_seed789/final.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/B789_final_addtest.json
+runs/paper4_exposure_modelB_seed789/final.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/B789_final_subtest.json
+runs/paper4_exposure_modelA_small_20k/best.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/A123_best_addtest.json
+runs/paper4_exposure_modelA_small_20k/best.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/A123_best_subtest.json
+runs/paper4_exposure_modelB_small_20k/best.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/B123_best_addtest.json
+runs/paper4_exposure_modelB_small_20k/best.pt	data/sub4_sampled/sub_test.jsonl	results/pass2_step0/B123_best_subtest.json
+runs/p1s3_mulonly_uniq100000_20k/best.pt	data/add4_sampled/add_test.jsonl	results/pass2_step0/REF100k_best_addtest.json

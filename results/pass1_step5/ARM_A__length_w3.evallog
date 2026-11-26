@@ -1,0 +1,42 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_small_20k/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.239264631271363
+Evaluating 1500 examples from data/probe_v1/length_w3.jsonl
+
+Final results
+Exact accuracy:       0/1500 = 0.0000%
+Digit accuracy:       1043/9000 = 11.5889%
+EOS rate:             1500/1500 = 100.0000%
+Digit-only rate:      1500/1500 = 100.0000%
+Correct-length rate:  0/1500 = 0.0000%
+Numeric parse rate:   1500/1500 = 100.0000%
+Mean token errors:    9.3020
+Median token errors:  9.0000
+Mean normalized error: 0.9305
+Mean absolute numeric error:   2673227786.83
+Median absolute numeric error: 2480534869.50
+Mean log10(1 + abs error):     9.4079
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 228/1500 = 15.2000%
+  reversed position 1 (10^1 place): 167/1500 = 11.1333%
+  reversed position 2 (10^2 place): 157/1500 = 10.4667%
+  reversed position 3 (10^3 place): 143/1500 = 9.5333%
+  reversed position 4 (10^4 place): 172/1500 = 11.4667%
+  reversed position 5 (10^5 place): 176/1500 = 11.7333%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 228/1500 = 15.2000%
+  First 2 digit(s): 42/1500 = 2.8000%
+  First 3 digit(s): 8/1500 = 0.5333%
+  First 4 digit(s): 2/1500 = 0.1333%
+  First 5 digit(s): 1/1500 = 0.0667%
+  First 6 digit(s): 0/1500 = 0.0000%
+
+Results by operation
+  MUL: exact=0.0000%, digits=11.5889%, EOS=100.0000%, n=1500
+
+Saved results to results/pass1_step5/ARM_A__length_w3.json

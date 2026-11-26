@@ -1,0 +1,46 @@
+Using device: cuda
+
+Checkpoint:      runs/paper4_exposure_modelA_small_20k/final.pt
+Checkpoint step: 20000
+Checkpoint val:  7.239264631271363
+Evaluating 4000 examples from data/probe_v1/power_of_ten.jsonl
+
+Final results
+Exact accuracy:       2/4000 = 0.0500%
+Digit accuracy:       15882/32000 = 49.6313%
+EOS rate:             4000/4000 = 100.0000%
+Digit-only rate:      4000/4000 = 100.0000%
+Correct-length rate:  3996/4000 = 99.9000%
+Numeric parse rate:   4000/4000 = 100.0000%
+Mean token errors:    4.0295
+Median token errors:  4.0000
+Mean normalized error: 0.5037
+Mean absolute numeric error:   746027.76
+Median absolute numeric error: 372455.00
+Mean log10(1 + abs error):     5.4496
+
+Per-position digit accuracy
+  reversed position 0 (10^0 place): 4000/4000 = 100.0000%
+  reversed position 1 (10^1 place): 2357/4000 = 58.9250%
+  reversed position 2 (10^2 place): 813/4000 = 20.3250%
+  reversed position 3 (10^3 place): 479/4000 = 11.9750%
+  reversed position 4 (10^4 place): 624/4000 = 15.6000%
+  reversed position 5 (10^5 place): 763/4000 = 19.0750%
+  reversed position 6 (10^6 place): 3047/4000 = 76.1750%
+  reversed position 7 (10^7 place): 3799/4000 = 94.9750%
+
+Prefix accuracy
+  Prefixes are low-order digits because outputs are reversed.
+  First 1 digit(s): 4000/4000 = 100.0000%
+  First 2 digit(s): 2357/4000 = 58.9250%
+  First 3 digit(s): 607/4000 = 15.1750%
+  First 4 digit(s): 65/4000 = 1.6250%
+  First 5 digit(s): 7/4000 = 0.1750%
+  First 6 digit(s): 4/4000 = 0.1000%
+  First 7 digit(s): 2/4000 = 0.0500%
+  First 8 digit(s): 2/4000 = 0.0500%
+
+Results by operation
+  MUL: exact=0.0500%, digits=49.6313%, EOS=100.0000%, n=4000
+
+Saved results to results/pass1_step5/ARM_A__power_of_ten.json

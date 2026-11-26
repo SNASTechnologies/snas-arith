@@ -1,0 +1,20 @@
+{
+  "output": "data/mul4_sub/mul_uniq500000.jsonl",
+  "output_sha256": "c4f4312004e9d481e176ed8d32e27ce2df48ed9be3a442f7093b0f080b2957bb",
+  "total_rows": 500000,
+  "shuffle": false,
+  "seed": 4002,
+  "repeat_if_needed": false,
+  "op_counts": {
+    "MUL": 500000
+  },
+  "sources": [
+    {
+      "path": "data/mul4_pool/mul_train.jsonl",
+      "sha256": "0bb0462b01a698d81a6b47c802e27456df5c74899f0bd2848f8e1afeaf9df4eb",
+      "available_rows": 1000000,
+      "taken_rows": 500000,
+      "take_arg": "500000"
+    }
+  ]
+}

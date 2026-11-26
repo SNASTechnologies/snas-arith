@@ -1,0 +1,14 @@
+runs/p1s3_mulonly_uniq1000000_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq1000000_20k_best.json
+runs/p1s3_mulonly_uniq1000000_20k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq1000000_20k_final.json
+runs/p1s3_mulonly_uniq1000000_60k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq1000000_60k_best.json
+runs/p1s3_mulonly_uniq1000000_60k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq1000000_60k_final.json
+runs/p1s3_mulonly_uniq100000_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq100000_20k_best.json
+runs/p1s3_mulonly_uniq100000_20k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq100000_20k_final.json
+runs/p1s3_mulonly_uniq10000_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq10000_20k_best.json
+runs/p1s3_mulonly_uniq10000_20k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq10000_20k_final.json
+runs/p1s3_mulonly_uniq1000_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq1000_20k_best.json
+runs/p1s3_mulonly_uniq1000_20k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq1000_20k_final.json
+runs/p1s3_mulonly_uniq100_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq100_20k_best.json
+runs/p1s3_mulonly_uniq100_20k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq100_20k_final.json
+runs/p1s3_mulonly_uniq500000_20k/best.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq500000_20k_best.json
+runs/p1s3_mulonly_uniq500000_20k/final.pt	data/mul4_pool/mul_test.jsonl	results/pass1_step3/mulonly_uniq500000_20k_final.json

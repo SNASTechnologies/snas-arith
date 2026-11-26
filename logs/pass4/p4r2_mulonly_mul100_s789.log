@@ -1,0 +1,21 @@
+Using device: cuda
+Train examples: 100
+Val examples:   10000
+Vocab size:     18
+Parameters:     405,504
+step=00001 train_loss=2.8439
+step=00200 val_loss=3.6650
+Saved checkpoint to runs/p4r2_mulonly_mul100_s789/best.pt
+New best validation loss: 3.6650 at step 200
+step=00400 val_loss=4.6502
+step=00600 val_loss=5.0611
+step=00800 val_loss=5.3434
+step=01000 train_loss=0.1771
+step=01000 val_loss=5.5629
+step=01200 val_loss=5.7447
+step=01400 val_loss=5.9009
+step=01600 val_loss=6.0391
+step=01800 val_loss=6.1637
+final_val_loss=6.1745
+Saved checkpoint to runs/p4r2_mulonly_mul100_s789/final.pt
+Best validation loss: 3.6650 at step 200

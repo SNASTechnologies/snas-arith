@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# End-to-end reproduction sanity check.
+#
+# Runs the full chain from a clean project root using only documented commands:
+#   generate data from a seed -> verify manifest hash -> train -> evaluate
+#   -> statistical summary -> figure-source table
+#
+# Writes only into repro_check/, which is disposable. Nothing here is
+# read by any frozen analysis. Re-running is safe: the directory is cleared
+# first, and the generators refuse to overwrite outside it.
+#
+# Usage:  bash analysis/paper/repro_test.sh
+set -u
+cd "$(dirname "$0")/../.." || exit 1
+ROOT=$(pwd)
+PY="${PYTHON:-python3}"
+OUT=repro_check
+FAIL=0
+
+step () { printf '\n[%s] %s\n' "$1" "$2"; }
+ok   () { printf '   PASS  %s\n' "$1"; }
+bad  () { printf '   FAIL  %s\n' "$1"; FAIL=$((FAIL+1)); }
+
+printf '=== Paper 1 end-to-end reproduction test ===\n'
+printf 'root: %s\n' "$ROOT"
+printf 'python: %s (%s)\n' "$PY" "$($PY -c 'import sys;print(sys.version.split()[0])')"
+printf 'commit: %s\n' "$(git rev-parse --short HEAD 2>/dev/null || echo 'no git')"
+
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+# ---------------------------------------------------------------- 1. data
+step 1 "generate a dataset from a recorded seed"
+$PY -m src.make_sampled_splits --op MUL --digit-width 2 \
+    --train-examples 400 --val-examples 100 --test-examples 100 \
+    --seed 4242 --output-dir "$OUT/data" >"$OUT/01_datagen.log" 2>&1 \
+  && ok "make_sampled_splits ran" || bad "make_sampled_splits failed (see $OUT/01_datagen.log)"
+
+step 2 "manifest hash matches the file actually written"
+$PY - <<PYEOF
+import json, hashlib, sys
+m = json.load(open("$OUT/data/mul_manifest.json"))
+bad = 0
+for split, rec in m["files"].items():
+    actual = hashlib.sha256(open(rec["path"], "rb").read()).hexdigest()
+    if actual != rec["sha256"]:
+        print(f"   hash mismatch: {rec['path']}"); bad += 1
+print(f"   seed recorded: {m['seed']}   splits: {list(m['files'])}")
+sys.exit(1 if bad else 0)
+PYEOF
+[ $? -eq 0 ] && ok "all manifest hashes match" || bad "manifest hash mismatch"
+
+step 3 "regenerating with the same seed is byte-identical"
+$PY -m src.make_sampled_splits --op MUL --digit-width 2 \
+    --train-examples 400 --val-examples 100 --test-examples 100 \
+    --seed 4242 --output-dir "$OUT/data_again" >>"$OUT/01_datagen.log" 2>&1
+if cmp -s "$OUT/data/mul_train.jsonl" "$OUT/data_again/mul_train.jsonl"; then
+  ok "same seed reproduces the corpus byte for byte"
+else
+  bad "same seed produced a different corpus"
+fi
+
+# ------------------------------------------------------------- 2. training
+step 4 "train one run with the documented trainer"
+$PY -m analysis.train_ckpt_v1 \
+    --train-path "$OUT/data/mul_train.jsonl" \
+    --val-path   "$OUT/data/mul_val.jsonl" \
+    --output-dir "$OUT/run" \
+    --seed 4242 --max-steps 300 --batch-size 128 \
+    --eval-every 100 --log-every 100 --ckpt-steps 100,200 \
+    >"$OUT/02_train.log" 2>&1
+if [ -f "$OUT/run/final.pt" ]; then
+  ok "final.pt written ($(ls "$OUT/run" | tr '\n' ' '))"
+else
+  bad "training produced no final.pt (see $OUT/02_train.log)"
+fi
+
+step 5 "checkpoint carries the metadata the manifests rely on"
+$PY - <<PYEOF
+import torch, sys
+c = torch.load("$OUT/run/final.pt", map_location="cpu", weights_only=False)
+need = ["step", "model_state_dict", "model_config", "token_to_id", "args", "val_loss"]
+miss = [k for k in need if k not in c]
+print(f"   step={c.get('step')} val_loss={c.get('val_loss'):.4f} "
+      f"cfg={c['model_config']['n_layers']}L/{c['model_config']['d_model']}d")
+print(f"   missing keys: {miss if miss else 'none'}")
+sys.exit(1 if miss else 0)
+PYEOF
+[ $? -eq 0 ] && ok "checkpoint metadata complete" || bad "checkpoint metadata incomplete"
+
+# ----------------------------------------------------------- 3. evaluation
+step 6 "evaluate with both evaluators and require identical numbers"
+$PY -m src.eval --checkpoint "$OUT/run/final.pt" \
+    --data-path "$OUT/data/mul_test.jsonl" --print-examples 0 --print-failures 0 --max-new-tokens 16 \
+    --results-json "$OUT/eval_src.json" >"$OUT/03_eval_src.log" 2>&1 \
+  && ok "src.eval ran" || bad "src.eval failed"
+$PY -m analysis.fast_eval_v1 "$OUT/run/final.pt" "$OUT/data/mul_test.jsonl" \
+    --verify "$OUT/eval_src.json" >"$OUT/04_eval_fast.log" 2>&1 \
+  && ok "fast_eval_v1 identical to src.eval" || bad "evaluator disagreement (see $OUT/04_eval_fast.log)"
+
+# ----------------------------------------------------------- 4. statistics
+step 7 "statistics utility and its unit tests"
+$PY -m tests.test_stats_v1 >"$OUT/05_stats.log" 2>&1 \
+  && ok "$(tail -1 "$OUT/05_stats.log")" || bad "stats unit tests failed"
+
+step 8 "produce a statistical summary from the saved eval JSON"
+$PY - <<PYEOF
+import json
+from analysis.stats_v1 import mean_ci
+d = json.load(open("$OUT/eval_src.json"))
+pos = [100*p["accuracy"] for p in d["position_metrics"]]
+m, sd, h = mean_ci(pos)
+rows = [("position", "accuracy_pct")] + [(str(i), f"{v:.6f}") for i, v in enumerate(pos)]
+with open("$OUT/summary.tsv", "w") as f:
+    f.write("# generated by analysis/paper/repro_test.sh from eval_src.json\n")
+    for r in rows: f.write("\t".join(r) + "\n")
+print(f"   per-position accuracy: {[round(v,2) for v in pos]}")
+print(f"   mean {m:.3f}  95% CI half-width {h:.3f}  (n={len(pos)} positions)")
+PYEOF
+[ -s "$OUT/summary.tsv" ] && ok "summary.tsv written from the eval JSON" || bad "no summary produced"
+
+step 9 "produce a figure-source table from the summary"
+$PY - <<PYEOF
+import csv
+rows = [r for r in csv.reader(open("$OUT/summary.tsv"), delimiter="\t")
+        if r and not r[0].startswith("#")][1:]
+with open("$OUT/figure_source.tsv", "w") as f:
+    f.write("x\ty\tseries\n")
+    for p, a in rows: f.write(f"{p}\t{a}\tmul2_repro\n")
+print(f"   figure_source.tsv: {len(rows)} points, machine-readable, no manual labels")
+PYEOF
+[ -s "$OUT/figure_source.tsv" ] && ok "figure source table written" || bad "no figure source"
+
+# ------------------------------------------------------- 5. safety checks
+step 10 "dispatcher refuses to overwrite an existing result"
+$PY -m analysis.fast_eval_v1 "$OUT/run/final.pt" "$OUT/data/mul_test.jsonl" \
+    "$OUT/eval_src.json" 2>&1 | grep -q "REFUSING" \
+  && ok "refuses to overwrite an existing output" || bad "overwrote an existing output"
+
+step 11 "no frozen analysis reads from a mutable scratch directory"
+HITS=$(grep -rlE '/tmp/|scratchpad' analysis src --include='*.py' 2>/dev/null | grep -v repro_test)
+[ -z "$HITS" ] && ok "no /tmp or scratchpad reads in library code" \
+                || bad "scratch-path references found: $HITS"
+
+printf '\n=== %s ===\n' "$([ $FAIL -eq 0 ] && echo 'ALL CHECKS PASSED' || echo "$FAIL CHECK(S) FAILED")"
+printf 'artefacts in %s/\n' "$OUT"
+exit $FAIL
