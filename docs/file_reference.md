@@ -1,3 +1,5 @@
+> The code is written in an attempt to be cross-compatible, but the results were compiled according to [`provenance/environment.md`](../provenance/environment.md).
+
 # File reference
 
 What each directory and file type contains. How to use these files is described
@@ -42,7 +44,7 @@ produced the earlier results.
 
 | Script | Purpose |
 |---|---|
-| `aggregate_v1.py` | means, standard deviations, t-based 95% intervals and paired differences across seeds (see [known_issues.md](known_issues.md)) |
+| `aggregate_v1.py` | means, standard deviations, t-based 95% intervals and paired differences across seeds (see [code_limitations.md](code_limitations.md)) |
 | `fast_eval_v1.py` | batched re-implementation of `src.eval`'s greedy decoding |
 | `interp_v1.py` | mechanistic analysis: per-position accuracy, ablation of every component, carry probes |
 | `interp_v2.py` | within-model causal attribution at any digit width and operation |
@@ -141,9 +143,9 @@ Notes on `environment.md`:
   NUMERICAL PRECISION section of `spec_verification.txt`.
 - Its `commit` and `tag` lines refer to the authors' private working repository
   at the time of recording, not to this repository.
-- For this release, two paths in it were changed to repository-relative form:
-  the interpreter path and the training dispatcher's path. Nothing else was
-  changed.
+- For this release, the note in its first line was added, and two paths in it
+  were changed to repository-relative form: the interpreter path and the
+  training dispatcher's path. Nothing else was changed.
 
 The two inventories and the archive's `SHA256SUMS` are independent records. A
 downloaded checkpoint or dataset can be checked against either, as described in

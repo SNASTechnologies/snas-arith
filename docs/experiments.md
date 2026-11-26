@@ -1,3 +1,5 @@
+> The code is written in an attempt to be cross-compatible, but the results were compiled according to [`provenance/environment.md`](../provenance/environment.md).
+
 # Experiments
 
 The experiments ran in five passes. Pass 1 followed a seven-step plan, pass 3

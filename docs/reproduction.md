@@ -1,17 +1,19 @@
+> The code is written in an attempt to be cross-compatible, but the results were compiled according to [`provenance/environment.md`](../provenance/environment.md).
+
 # Reproduction
 
 How to rebuild the datasets, check the archived checkpoints, and re-run the
 evaluations and training. What each experiment was is described in
 [experiments.md](experiments.md), file layouts and formats in
 [file_reference.md](file_reference.md), and limitations and corrections in
-[known_issues.md](known_issues.md).
+[code_limitations.md](code_limitations.md).
 
 ## What reproduces exactly
 
 | | Reproduces | |
 |---|---|---|
 | Datasets | bit for bit | Regenerated from the seeds recorded in their manifests. 21 datasets have no recorded generation parameters and are included as files. |
-| Evaluations | byte for byte | Re-running an evaluation on an archived checkpoint reproduces its result file. Before release, every evaluation result (368 files) was re-run this way with the evaluator that wrote it: 367 were identical, and the exception is explained in [known_issues.md](known_issues.md). |
+| Evaluations | byte for byte | Re-running an evaluation on an archived checkpoint reproduces its result file. Before release, every evaluation result (368 files) was re-run this way with the evaluator that wrote it: 367 were identical, and the exception is explained in [code_limitations.md](code_limitations.md). |
 | Training | no | GPU training is not bit-reproducible, because cuDNN kernel selection and reduction order vary. Runs with identical seeds have finished 0.04 apart in final validation loss. Every training script also enables TF32 matrix multiplication, so results depend on the GPU type. To reproduce an evaluation exactly, use the archived checkpoints. |
 
 ## Requirements

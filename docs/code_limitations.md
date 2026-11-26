@@ -1,4 +1,6 @@
-# Known issues and corrections
+> The code is written in an attempt to be cross-compatible, but the results were compiled according to [`provenance/environment.md`](../provenance/environment.md).
+
+# Code limitations
 
 Limitations of the code and records, and every change that affected a measured
 result. Training nondeterminism is covered in [reproduction.md](reproduction.md).

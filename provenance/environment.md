@@ -1,3 +1,5 @@
+> The code is written in an attempt to be cross-compatible, but the results were compiled according to the following.
+
 # Environment record — Paper 1
 
 commit: 019abb1c97ade96314eb1195f08b1aa4fe14321f
