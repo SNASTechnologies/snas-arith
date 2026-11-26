@@ -42,7 +42,7 @@ TRAINING HYPERPARAMETERS  (as recorded in each checkpoint's arguments)
 NUMERICAL PRECISION
   statements that set matmul precision (top-level *.py and src, analysis, experiments, tests):
       src/train.py:185: torch.backends.cuda.matmul.allow_tf32 = useTf32   (True)
-      analysis/train_ckpt_v1.py:38: torch.backends.cuda.matmul.allow_tf32 = True
+      analysis/train_ckpt_v1.py:82: torch.backends.cuda.matmul.allow_tf32 = useTf32   (True)
       analysis/train_curriculum_v1.py:50: torch.backends.cuda.matmul.allow_tf32 = useTf32   # as src.train does; seeding no longer sets it   (True)
       analysis/train_curriculum_v2.py:54: torch.backends.cuda.matmul.allow_tf32 = useTf32   # as src.train does; seeding no longer sets it   (True)
   modules containing a training loop: ['src/train.py', 'analysis/train_ckpt_v1.py', 'analysis/train_curriculum_v1.py', 'analysis/train_curriculum_v2.py']

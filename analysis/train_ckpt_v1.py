@@ -24,139 +24,21 @@ from torch.utils.data import DataLoader
 from src.dataset import ArithmeticJSONLDataset, collateArithmeticBatch
 from src.model import TinyDecoderOnlyTransformer, TransformerConfig
 from src.tokenizer import ArithmeticTokenizer
-from src.train import plainArgs
+from src.train import plainArgs, useTf32
+from src.train import (seedEverything, moveBatchToDevice, computeAnswerOnlyLoss,
+                       evaluateLoss, infiniteLoader, saveCheckpoint)
 
 
-def seed_everything(seed: int) -> None:
-    random.seed(seed)
-    torch.manual_seed(seed)
-
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-    # Good default for RTX 4090 training.
-    torch.backends.cuda.matmul.allow_tf32 = True
 
 
-def move_batch_to_device(batch: dict, device: torch.device) -> dict:
-    return {
-        **batch,
-        "inputIds": batch["inputIds"].to(device),
-        "lossMask": batch["lossMask"].to(device),
-        "attentionMask": batch["attentionMask"].to(device),
-    }
 
 
-def compute_answer_only_loss(
-    model: TinyDecoderOnlyTransformer,
-    batch: dict,
-    vocab_size: int,
-) -> torch.Tensor:
-    """
-    Standard next-token language-modeling loss, but only answer tokens
-    and <EOS> count toward the loss.
-
-    Example sequence:
-        <BOS> ADD 60 43 = 040 <EOS>
-
-    The model predicts the next token at every position, but the loss mask
-    only counts the answer side:
-        040<EOS>
-    """
-    input_ids = batch["inputIds"]
-    loss_mask = batch["lossMask"]
-    attention_mask = batch["attentionMask"]
-
-    logits = model(
-        input_ids[:, :-1],
-        attentionMask=attention_mask[:, :-1],
-    )
-
-    targets = input_ids[:, 1:]
-    shifted_loss_mask = loss_mask[:, 1:]
-
-    token_loss = F.cross_entropy(
-        logits.reshape(-1, vocab_size),
-        targets.reshape(-1),
-        reduction="none",
-    ).reshape(targets.shape)
-
-    denom = shifted_loss_mask.sum().clamp_min(1.0)
-    loss = (token_loss * shifted_loss_mask).sum() / denom
-
-    return loss
 
 
-@torch.no_grad()
-def evaluate_loss(
-    model: TinyDecoderOnlyTransformer,
-    val_loader: DataLoader,
-    tokenizer: ArithmeticTokenizer,
-    device: torch.device,
-    max_batches: int | None = None,
-) -> float:
-    model.eval()
-
-    total_loss = 0.0
-    total_batches = 0
-
-    for batch_idx, batch in enumerate(val_loader):
-        if max_batches is not None and batch_idx >= max_batches:
-            break
-
-        batch = move_batch_to_device(batch, device)
-
-        loss = compute_answer_only_loss(
-            model=model,
-            batch=batch,
-            vocab_size=tokenizer.vocabSize,
-        )
-
-        total_loss += loss.item()
-        total_batches += 1
-
-    model.train()
-
-    if total_batches == 0:
-        raise ValueError("Validation loader produced zero batches.")
-
-    return total_loss / total_batches
 
 
-def infinite_loader(loader: DataLoader) -> Iterator[dict]:
-    while True:
-        for batch in loader:
-            yield batch
 
 
-def save_checkpoint(
-    *,
-    output_dir: Path,
-    filename: str,
-    model: TinyDecoderOnlyTransformer,
-    config: TransformerConfig,
-    tokenizer: ArithmeticTokenizer,
-    args: argparse.Namespace,
-    step: int,
-    val_loss: float | None,
-    best_val_loss: float | None = None,
-) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    checkpoint = {
-        "step": step,
-        "model_state_dict": model.state_dict(),
-        "model_config": config.toDict(),
-        "token_to_id": tokenizer.tokenToId,
-        "args": plainArgs(args),   # plain strings, as src.train saves them
-        "val_loss": val_loss,
-        "best_val_loss": best_val_loss,
-    }
-
-    checkpoint_path = output_dir / filename
-    torch.save(checkpoint, checkpoint_path)
-
-    print(f"Saved checkpoint to {checkpoint_path}")
 
 
 def main() -> None:
@@ -196,7 +78,8 @@ def main() -> None:
         int(x) for x in args.ckpt_steps.split(",") if x.strip()
     }
 
-    seed_everything(args.seed)
+    seedEverything(args.seed)
+    torch.backends.cuda.matmul.allow_tf32 = useTf32
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -255,7 +138,7 @@ def main() -> None:
         weight_decay=args.weight_decay,
     )
 
-    train_iter = infinite_loader(train_loader)
+    train_iter = infiniteLoader(train_loader)
 
     model.train()
 
@@ -266,12 +149,12 @@ def main() -> None:
 
     for step in range(1, args.max_steps + 1):
         batch = next(train_iter)
-        batch = move_batch_to_device(batch, device)
+        batch = moveBatchToDevice(batch, device)
 
-        loss = compute_answer_only_loss(
+        loss = computeAnswerOnlyLoss(
             model=model,
             batch=batch,
-            vocab_size=tokenizer.vocabSize,
+            vocabSize=tokenizer.vocabSize,
         )
 
         optimizer.zero_grad(set_to_none=True)
@@ -287,16 +170,16 @@ def main() -> None:
         running_loss += loss.item()
 
         if step in ckpt_steps:
-            save_checkpoint(
-                output_dir=args.output_dir,
+            saveCheckpoint(
+                outputDir=args.output_dir,
                 filename=f"step_{step:06d}.pt",
                 model=model,
                 config=config,
                 tokenizer=tokenizer,
                 args=args,
                 step=step,
-                val_loss=last_val_loss,
-                best_val_loss=(
+                valLoss=last_val_loss,
+                bestValLoss=(
                     None if best_val_loss == float("inf") else best_val_loss
                 ),
             )
@@ -315,9 +198,9 @@ def main() -> None:
             )
 
         if step % args.eval_every == 0:
-            last_val_loss = evaluate_loss(
+            last_val_loss = evaluateLoss(
                 model=model,
-                val_loader=val_loader,
+                valLoader=val_loader,
                 tokenizer=tokenizer,
                 device=device,
             )
@@ -331,16 +214,16 @@ def main() -> None:
                 best_val_loss = last_val_loss
                 best_step = step
 
-                save_checkpoint(
-                    output_dir=args.output_dir,
+                saveCheckpoint(
+                    outputDir=args.output_dir,
                     filename="best.pt",
                     model=model,
                     config=config,
                     tokenizer=tokenizer,
                     args=args,
                     step=step,
-                    val_loss=last_val_loss,
-                    best_val_loss=best_val_loss,
+                    valLoss=last_val_loss,
+                    bestValLoss=best_val_loss,
                 )
 
                 print(
@@ -348,9 +231,9 @@ def main() -> None:
                     f"{best_val_loss:.4f} at step {best_step}"
                 )
 
-    last_val_loss = evaluate_loss(
+    last_val_loss = evaluateLoss(
         model=model,
-        val_loader=val_loader,
+        valLoader=val_loader,
         tokenizer=tokenizer,
         device=device,
     )
@@ -361,16 +244,16 @@ def main() -> None:
         best_val_loss = last_val_loss
         best_step = args.max_steps
 
-        save_checkpoint(
-            output_dir=args.output_dir,
+        saveCheckpoint(
+            outputDir=args.output_dir,
             filename="best.pt",
             model=model,
             config=config,
             tokenizer=tokenizer,
             args=args,
             step=args.max_steps,
-            val_loss=last_val_loss,
-            best_val_loss=best_val_loss,
+            valLoss=last_val_loss,
+            bestValLoss=best_val_loss,
         )
 
         print(
@@ -378,16 +261,16 @@ def main() -> None:
             f"{best_val_loss:.4f} at final step {best_step}"
         )
 
-    save_checkpoint(
-        output_dir=args.output_dir,
+    saveCheckpoint(
+        outputDir=args.output_dir,
         filename="final.pt",
         model=model,
         config=config,
         tokenizer=tokenizer,
         args=args,
         step=args.max_steps,
-        val_loss=last_val_loss,
-        best_val_loss=best_val_loss,
+        valLoss=last_val_loss,
+        bestValLoss=best_val_loss,
     )
 
     print(f"Best validation loss: {best_val_loss:.4f} at step {best_step}")

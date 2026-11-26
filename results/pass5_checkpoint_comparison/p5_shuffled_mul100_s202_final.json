@@ -39,15 +39,15 @@
   "metrics": {
     "exact_correct": 0,
     "exact_accuracy": 0.0,
-    "eos_count": 9995,
-    "eos_rate": 0.9995,
-    "digit_only_count": 9980,
-    "digit_only_rate": 0.998,
-    "correct_length_count": 9753,
-    "correct_length_rate": 0.9753,
-    "total_correct_digits": 13987,
+    "eos_count": 10000,
+    "eos_rate": 1.0,
+    "digit_only_count": 9977,
+    "digit_only_rate": 0.9977,
+    "correct_length_count": 9758,
+    "correct_length_rate": 0.9758,
+    "total_correct_digits": 13991,
     "total_expected_digits": 80000,
-    "digit_accuracy": 0.1748375
+    "digit_accuracy": 0.1748875
   },
   "position_metrics": [
     {
@@ -88,15 +88,15 @@
     },
     {
       "position": 6,
-      "correct": 1142,
+      "correct": 1144,
       "total": 10000,
-      "accuracy": 0.1142
+      "accuracy": 0.1144
     },
     {
       "position": 7,
-      "correct": 3541,
+      "correct": 3543,
       "total": 10000,
-      "accuracy": 0.3541
+      "accuracy": 0.3543
     }
   ],
   "prefix_metrics": [
@@ -153,16 +153,16 @@
     "MUL": {
       "examples": 10000,
       "exact_correct": 0,
-      "eos_count": 9995,
-      "digit_correct": 13987,
+      "eos_count": 10000,
+      "digit_correct": 13991,
       "digit_total": 80000,
-      "digit_only_count": 9980,
-      "correct_length_count": 9753,
+      "digit_only_count": 9977,
+      "correct_length_count": 9758,
       "exact_accuracy": 0.0,
-      "eos_rate": 0.9995,
-      "digit_only_rate": 0.998,
-      "correct_length_rate": 0.9753,
-      "digit_accuracy": 0.1748375
+      "eos_rate": 1.0,
+      "digit_only_rate": 0.9977,
+      "correct_length_rate": 0.9758,
+      "digit_accuracy": 0.1748875
     }
   }
 }

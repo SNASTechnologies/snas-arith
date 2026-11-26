@@ -41,6 +41,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent                 # repository root
@@ -338,11 +339,16 @@ def cmd_data(args: argparse.Namespace) -> int:
             continue
         target = ROOT / (out_root / label if out_root else Path(label))
         if target.exists() and not args.force:
-            print(f"  present  {label}  (use --force to rebuild)")
-            skipped += 1
-            if out_root:
-                remap[label] = str(out_root / label)
-            continue
+            stale = [rel for rel, want in outs.items()             # present is not enough: verify it
+                     if not (ROOT / (out_root / rel if out_root else Path(rel))).exists()
+                     or sha256(ROOT / (out_root / rel if out_root else Path(rel))) != want]
+            if not stale:
+                print(f"  present  {label}  (verified; use --force to rebuild)")
+                skipped += 1
+                if out_root:
+                    remap[label] = str(out_root / label)
+                continue
+            print(f"  rebuild  {label}  ({len(stale)} output(s) missing or not matching the recorded hash)")
         print(f"  build    {label}")
         tracked_manifest = path.read_bytes() if path.exists() else None   # restored after the run
         logf = (ROOT / "repro_logs" / (Path(label).stem + ".log")) if args.quiet else None
@@ -458,7 +464,7 @@ def _dispatch(jobs: list[list[str]], gpus: list[str], logs: list[Path]) -> int:
                 failures += 1
                 print(f"  FAILED (exit {proc.returncode}) -- see {log}")
         if running and not done:
-            running[0][0].wait()
+            time.sleep(0.2)                       # wake when any job finishes, not only the oldest
     return failures
 
 
@@ -475,9 +481,11 @@ def cmd_train(args: argparse.Namespace) -> int:
     cmds, logs = [], []
     for row in _read_jobs(Path(args.jobs)):
         out, train, val, extra = row[0], row[1], row[2], " ".join(row[3:])   # as run_trains.sh
-        if (ROOT / out).exists() and not args.force:
-            print(f"  skip (exists) {out}")
+        if (ROOT / out / "final.pt").exists() and not args.force:            # finished runs only
+            print(f"  skip (complete) {out}")
             continue
+        if (ROOT / out).exists():
+            print(f"  rerun (incomplete: no final.pt) {out}")
         cmds.append([PY, "-m", "src.train", "--train-path", train, "--val-path", val,
                      "--output-dir", out] + extra.split())
         logs.append(ROOT / "repro_logs" / (Path(out).name + ".log"))

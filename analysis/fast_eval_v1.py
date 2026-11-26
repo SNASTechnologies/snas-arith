@@ -62,9 +62,7 @@ def greedy(model, tok, prompts, max_new):
         g = torch.stack(gen, 1).tolist() if gen else [[] for _ in chunk]
         for row in g:
             trimmed = []
-            for t in row:
-                if t == tok.padId:
-                    break
+            for t in row:                 # PAD is forced only after EOS; a generated PAD is kept, as in src.eval
                 trimmed.append(t)
                 if t == tok.eosId:
                     break
@@ -214,10 +212,10 @@ def main() -> None:
         return
     out = sys.argv[3]
     mx = int(sys.argv[4]) if len(sys.argv) > 4 else None
-    res = evaluate(ckpt, data, mx)
-    if os.path.exists(out):
+    if os.path.exists(out):                             # before spending a whole evaluation
         print(f"REFUSING to overwrite {out}")
         return
+    res = evaluate(ckpt, data, mx)
     if os.path.dirname(out):                            # a bare filename has no folder to create
         os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(res, open(out, "w"), indent=2, default=str)
