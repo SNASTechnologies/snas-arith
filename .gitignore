@@ -254,8 +254,10 @@ __pycache__/
 # hashes in data/**/*manifest*.json and provenance/paper_data_manifest.json
 *.jsonl
 
-# Datasets that cannot be regenerated (no generation parameters were
-# recorded). Several are inputs to otherwise-derivable datasets, so they ship.
+# Datasets that reproduce.py cannot regenerate (they have no manifest). 18 of
+# them can be rebuilt with the commands in experiments/early_manual_session.txt
+# (see docs/reproduction.md). Several are inputs to otherwise-derivable
+# datasets, so they ship.
 !/data/add2_disjoint/*.jsonl
 !/data/sub2_disjoint/*.jsonl
 !/data/addsub2_disjoint/*.jsonl
