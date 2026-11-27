@@ -36,7 +36,9 @@ None of these changed a measured value.
 
 - **Layout.** The working directories were reorganized into this repository's
   layout. Paths inside code, job files, logs and result files were rewritten to
-  match, and absolute paths in logs were made relative.
+  match, and absolute paths in logs were made relative. In the exported terminal
+  session `experiments/early_manual_session.txt`, the shell prompt, which showed
+  the user and machine names, was shortened to `$`.
 - **Core API.** The scripts in `analysis/` were adapted to the refactored core
   package (see [file_reference.md](file_reference.md)).
 - **Code review fixes.** Three automated code reviews led to fixes in the
@@ -66,6 +68,17 @@ kept as the record of the interim evaluation. `mul1M_200k_best.json` and
 `results/pass5_interp/w4mixed_s123.json` was written by an earlier version of
 `analysis/interp_v3.py`, before column 7 was excluded from the probe reporting.
 Re-running the current script gives a different file. It is kept as committed.
+
+## Gaps in the records
+
+- No creation command was recorded for the three small debug datasets,
+  `data/debug_add.jsonl`, `data/debug_add_train.jsonl` and
+  `data/debug_add_val.jsonl`. The other 18 tracked datasets can be rebuilt from
+  recorded commands; see [reproduction.md](reproduction.md#the-21-tracked-datasets).
+- In `experiments/early_manual_session.txt`, the recorded command for
+  `data/addsub2_disjoint`'s validation file writes `addsub_val.json`, and no
+  later rename is recorded. The tracked `addsub_val.jsonl` has exactly the
+  content that command produces.
 
 ## Analyses that vary between runs
 

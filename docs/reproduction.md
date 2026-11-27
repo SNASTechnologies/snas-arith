@@ -12,7 +12,7 @@ evaluations and training. What each experiment was is described in
 
 | | Reproduces | |
 |---|---|---|
-| Datasets | bit for bit | Regenerated from the seeds recorded in their manifests. 21 datasets have no recorded generation parameters and are included as files. |
+| Datasets | bit for bit | Regenerated from the seeds recorded in their manifests. 21 datasets have no manifest and are included as files; 18 of them can also be rebuilt from recorded commands (see [below](#the-21-tracked-datasets)). |
 | Evaluations | byte for byte | Re-running an evaluation on an archived checkpoint reproduces its result file. Before release, every evaluation result (368 files) was re-run this way with the evaluator that wrote it: 367 were identical, and the exception is explained in [code_limitations.md](code_limitations.md). |
 | Training | no | GPU training is not bit-reproducible, because cuDNN kernel selection and reduction order vary. Runs with identical seeds have finished 0.04 apart in final validation loss. Every training script also enables TF32 matrix multiplication, so results depend on the GPU type. To reproduce an evaluation exactly, use the archived checkpoints. |
 
@@ -113,6 +113,42 @@ This rebuilds the 48 seed-derived files and prints, rather than runs, the
 commands for the three fixed-path generators. `--dry-run` prints every derived
 command without running anything; `--quiet` sends generator output to
 `repro_logs/`.
+
+### The 21 tracked datasets
+
+`reproduce.py` does not rebuild the 21 datasets tracked in `data/`, because they
+have no manifest. Eighteen of them were made by commands recorded in
+[`experiments/early_manual_session.txt`](../experiments/early_manual_session.txt):
+`python -m src.make_splits` with seed 123 for the three 2-digit splits, then
+joining files, taking the first rows of a file, and repeating a file 120 times
+for the 2-digit mixtures. No command was recorded for the three
+`data/debug_add*.jsonl` files.
+
+The recorded commands, writing into a new directory and then comparing the
+results with `data/`:
+
+```bash
+D=rebuild                              # a new directory; delete it afterwards
+mkdir -p $D
+python -m src.make_splits --op ADD --digit-width 2 --train-examples 8000 --val-examples 1000 --test-examples 1000 --seed 123 --output-dir $D/add2_disjoint
+python -m src.make_splits --op SUB --digit-width 2 --train-examples 4000 --val-examples 500 --test-examples 500 --seed 123 --output-dir $D/sub2_disjoint
+python -m src.make_splits --op MUL --digit-width 2 --train-examples 8000 --val-examples 1000 --test-examples 1000 --seed 123 --output-dir $D/mul2_disjoint
+mkdir -p $D/addsub2_disjoint $D/transfer2_mul100 $D/transfer2_mul100_repeat120 $D/transfer2_mul1000
+cat $D/add2_disjoint/add_train.jsonl $D/sub2_disjoint/sub_train.jsonl > $D/addsub2_disjoint/addsub_train.jsonl
+cat $D/add2_disjoint/add_val.jsonl $D/sub2_disjoint/sub_val.jsonl > $D/addsub2_disjoint/addsub_val.jsonl
+cat $D/add2_disjoint/add_test.jsonl $D/sub2_disjoint/sub_test.jsonl > $D/addsub2_disjoint/addsub_test.jsonl
+head -n 100 $D/mul2_disjoint/mul_train.jsonl > $D/transfer2_mul100/mul100_train.jsonl
+cat $D/addsub2_disjoint/addsub_train.jsonl $D/transfer2_mul100/mul100_train.jsonl > $D/transfer2_mul100/addsub_plus_mul100_train.jsonl
+for i in $(seq 1 120); do cat $D/transfer2_mul100/mul100_train.jsonl; done > $D/transfer2_mul100_repeat120/mul100_repeat120_train.jsonl
+cat $D/addsub2_disjoint/addsub_train.jsonl $D/transfer2_mul100_repeat120/mul100_repeat120_train.jsonl > $D/transfer2_mul100_repeat120/addsub_plus_mul100_repeat120_train.jsonl
+head -n 1000 $D/mul2_disjoint/mul_train.jsonl > $D/transfer2_mul1000/mul1000_train.jsonl
+cat $D/addsub2_disjoint/addsub_train.jsonl $D/transfer2_mul1000/mul1000_train.jsonl > $D/transfer2_mul1000/addsub_plus_mul1000_train.jsonl
+for f in $(cd $D && ls */*.jsonl); do cmp -s $D/$f data/$f && echo "identical: $f" || echo "DIFFERS: $f"; done
+```
+
+All 18 files come out identical. Compared with the record, the paths here are
+prefixed with `$D`, and one file extension is corrected (see
+[code_limitations.md](code_limitations.md)).
 
 ## Re-run evaluations
 

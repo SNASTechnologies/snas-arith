@@ -42,7 +42,8 @@ records the architecture and training settings of every checkpoint.
 **2-digit prototypes (July 2026).** Addition, subtraction, mixed and
 multiplication models on disjoint 2-digit splits, and 2-digit transfer mixtures.
 They are recorded in the original experiment log,
-[xperiment_log.md](xperiment_log.md).
+[xperiment_log.md](xperiment_log.md), and their commands and output in
+`experiments/early_manual_session.txt`.
 
 - Data: `data/add2_disjoint/`, `sub2_disjoint/`, `addsub2_disjoint/`,
   `mul2_disjoint/`, `transfer2_*/`, and `data/debug_add*.jsonl`
@@ -60,8 +61,10 @@ Files:
 
 - Runs: `paper4_*`
 - Results: `results/paper4_exposure/`
-- `experiments/paper4_manual_runs/`: exported terminal sessions of these
-  manually started runs, one per GPU
+- `experiments/early_manual_session.txt`: commands and output of the first runs,
+  at seed 123
+- `experiments/paper4_manual_runs/`: exported terminal sessions of the runs at
+  seeds 456 and 789, one per GPU
 
 ## Pass 1: seven steps
 
